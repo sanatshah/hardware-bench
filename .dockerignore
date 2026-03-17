@@ -1,0 +1,12 @@
+Cores-VeeR-EH1/.git
+Cores-VeeR-EH1/obj_dir
+Cores-VeeR-EH1/snapshots
+Cores-VeeR-EH1/*.log
+Cores-VeeR-EH1/*.hex
+Cores-VeeR-EH1/*.dis
+Cores-VeeR-EH1/*.map
+Cores-VeeR-EH1/*.exe
+Cores-VeeR-EH1/*.o
+Cores-VeeR-EH1/*.csv
+Cores-VeeR-EH1/sim.vcd
+artifacts

@@ -1,0 +1,1 @@
+OFILES = crt0.o printf.o load_store_alias.o

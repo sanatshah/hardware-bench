@@ -1,0 +1,17 @@
+---
+description: Guidance for VeeR EH1 hardware verification and Jira-driven debugging
+alwaysApply: true
+---
+
+# VeeR EH1 Verification Guidance
+
+- Treat `Cores-VeeR-EH1/` as the source of truth for RTL, testbench, and build flow.
+- Start from `tools/Makefile`, `configs/veer.config`, and `README.md` before proposing verification commands.
+- The core is organized by IP blocks: `design/ifu/` fetch and branch prediction, `design/dec/` decode and hazards, `design/exu/` execute, `design/lsu/` load-store, `design/dbg/` debug, `design/dmi/` DMI.
+- Cross-module reasoning matters: many failures originate in one block but surface in another through shared control or timing.
+- `exec.log` is the fastest functional trace. Use it to track PC flow, decoded instructions, and register writeback near the first divergence.
+- `console.log` is the quickest pass/fail signal for the canned software tests. `trace_port.csv` is useful when reconstructing instruction retirement.
+- Prioritize root-cause hypotheses around decode priority, store-to-load forwarding, branch target/history updates, pipeline blocking, and flush or rollback behavior.
+- When investigating a failure, narrow to the smallest IP scope first, then verify whether the symptom could be caused by upstream fetch/decode or downstream commit behavior.
+- For Jira-driven flows, assume automation passes a Jira issue key and cloud ID. Read the Jira issue, inspect attached failure context, then post concise findings back as comments.
+- Before using Atlassian MCP tools, read the tool schema files in the configured MCP directory so argument names match the server contract.
