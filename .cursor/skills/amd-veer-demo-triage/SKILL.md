@@ -25,6 +25,14 @@ Use the prewritten prompts in `bin/investigator-prompts/`:
 - `lsu-investigator.md`
 - `ifu-investigator.md`
 - `pipeline-investigator.md`
+- `exu-investigator.md`
+- `tlu-investigator.md`
+- `dbg-investigator.md`
+- `dmi-investigator.md`
+- `trigger-investigator.md`
+- `ecc-investigator.md`
+- `dma-investigator.md`
+- `compress-investigator.md`
 
 ## Workflow
 

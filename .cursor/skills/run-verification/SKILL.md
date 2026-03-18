@@ -9,7 +9,7 @@ Use this skill only when the user explicitly wants the two-program verification 
 
 ## Required Inputs
 
-- Jira ticket key, such as `HWV-123`
+- Get the JIRA ticket ID from the current branch name
 - Access to the AMD-Demo Confluence destination
 - Atlassian MCP access for page discovery, page creation, and Jira transitions
 
@@ -21,6 +21,7 @@ If the Jira ticket key is missing, ask for it before doing any work.
 - Verification wrapper: `bin/run_verification.sh`
 - Run artifacts: `artifacts/runs/`
 - Package output: `artifacts/packages/`
+- Environment: Load required variables from `.env` at repo root before any step that needs them (e.g. attachment upload).
 
 ## Verification Loop
 
@@ -55,6 +56,22 @@ run_base="$(basename "$run_dir")"
 ```
 
 Create one zip per program. Keep the original artifact directories in place.
+
+## Atlassian API Reference
+
+For Confluence REST API calls (including attachment upload), Atlassian supports two auth patterns:
+
+1. **Basic auth (API token)** — Use the site URL directly:
+   - `https://<your-domain>.atlassian.net/wiki/rest/api/...`
+   - Auth: `-u "$CONFLUENCE_EMAIL:$CONFLUENCE_API_TOKEN"`
+
+2. **OAuth 2.0 (3LO)** — Use the API gateway with `cloudId`:
+   - Base: `https://api.atlassian.com/ex/confluence/{cloudId}/{api}`
+   - Example: `https://api.atlassian.com/ex/confluence/564eb250-21c1-45d7-81f9-527d6bf705ad/rest/api/content/12345/child/attachment`
+   - Auth: `-H "Authorization: Bearer $ACCESS_TOKEN"`
+   - Get `cloudId` via `getAccessibleAtlassianResources` or `https://api.atlassian.com/oauth/token/accessible-resources`
+
+If Basic auth returns 403 on attachment upload, the API token may lack attachment scope. Consider OAuth 2.0 (3LO) with `write:confluence-content` scope. See [OAuth 2.0 (3LO) apps - Construct the request URL](https://developer.atlassian.com/cloud/confluence/oauth-2-3lo-apps/#3-2-construct-the-request-url).
 
 ## Confluence Workflow
 
@@ -115,9 +132,17 @@ Use this body shape:
 
 ## Attachment Upload
 
-The Atlassian MCP in this workspace does not expose a dedicated Confluence attachment upload tool. After page creation, upload each zip with the Confluence REST attachment endpoint if credentials are available.
+The Atlassian MCP in this workspace does not expose a dedicated Confluence attachment upload tool. After page creation, upload each zip with the Confluence REST attachment endpoint.
 
-Required environment variables:
+Load required variables from the local `.env` file at repo root:
+
+```bash
+set -a
+source .env
+set +a
+```
+
+Required variables in `.env`:
 
 - `CONFLUENCE_BASE_URL`
 - `CONFLUENCE_EMAIL`
@@ -134,7 +159,9 @@ curl -fsS \
   "${CONFLUENCE_BASE_URL}/wiki/rest/api/content/${page_id}/child/attachment"
 ```
 
-If those credentials are not available, stop after creating the page and tell the user that attachment upload could not be completed from the current environment.
+If `.env` is missing or any of these variables are unset, stop after creating the page and tell the user that attachment upload could not be completed.
+
+If attachment upload returns 403 Forbidden, see **Atlassian API Reference** above for OAuth 2.0 (3LO) and `api.atlassian.com` URL construction.
 
 ## Response Pattern
 
