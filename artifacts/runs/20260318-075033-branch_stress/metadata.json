@@ -1,0 +1,10 @@
+{
+  "test": "branch_stress",
+  "target": "default",
+  "snapshot": "default",
+  "conf_params": "",
+  "used_toolchain": true,
+  "debug": false,
+  "exit_code": 0,
+  "result": "passed"
+}
