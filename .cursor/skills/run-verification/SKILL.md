@@ -1,6 +1,6 @@
 ---
 name: run-verification
-description: Runs the fixed VeeR EH1 verification loop for `hello_world`, `cmark_dccm`, and `branch_stress`, creates a dated package folder with subfolders per test containing output files, and commits and pushes the artifacts. Use only when explicitly invoked for this workflow.
+description: Runs the fixed VeeR EH1 verification loop for `hello_world`, `cmark_dccm`, and `branch_stress` in parallel, creates a dated package folder with subfolders per test containing output files, and commits and pushes the artifacts. Use only when explicitly invoked for this workflow.
 ---
 
 # VeeR Verification Loop
@@ -24,22 +24,25 @@ rm -rf artifacts/runs/*
 
 Run this once at the start of the loop, before the first `run_verification.sh` invocation.
 
-## Verification Loop
+## Verification Loop (Parallel)
 
-Run these three commands in order:
+Launch all three verifications **in parallel** using the `single-verification-runner` subagent. Issue all three Task tool calls in a single message so they execute concurrently:
 
-```bash
-./bin/run_verification.sh hello_world
-./bin/run_verification.sh cmark_dccm
-./bin/run_verification.sh branch_stress --toolchain
-```
+| Subagent | Test name | Extra flags |
+| --- | --- | --- |
+| 1 | `hello_world` | _(none)_ |
+| 2 | `cmark_dccm` | _(none)_ |
+| 3 | `branch_stress` | `--toolchain` |
 
-After each run:
+Each Task call should use `subagent_type: "single-verification-runner"` and instruct the subagent to run `./bin/run_verification.sh <test_name> [flags]`, then return the run directory path, result (`passed`/`failed`), and any failure summary.
 
-1. Capture the fresh artifact directory under `artifacts/runs/`.
-2. Read that run's `summary.md` and `metadata.json`.
-3. Copy the run's output files into `artifacts/packages/<YYYYMMDD>/<test_name>/`.
-4. Record result, toolchain mode, and any failure notes.
+Wait for all three subagents to finish before proceeding to packaging.
+
+After **all** runs complete:
+
+1. Read each run's `summary.md` and `metadata.json` from the artifact directories under `artifacts/runs/`.
+2. Copy each run's output files into `artifacts/packages/<YYYYMMDD>/<test_name>/`.
+3. Record result, toolchain mode, and any failure notes for the overall summary.
 
 Do not stop after the first failure unless the user explicitly asks.
 
@@ -65,7 +68,7 @@ cp -r "$run_dir"/* "$pkg_dir/cmark_dccm/"
 cp -r "$run_dir"/* "$pkg_dir/branch_stress/"
 ```
 
-After both runs complete, write an overall pass/fail markdown file at the package root:
+After all three runs complete, write an overall pass/fail markdown file at the package root:
 
 ```bash
 cat > "$pkg_dir/overall.md" << 'EOF'
@@ -79,6 +82,7 @@ cat > "$pkg_dir/overall.md" << 'EOF'
 | Program | Result | Toolchain Mode | Artifact Subfolder |
 | --- | --- | --- | --- |
 | hello_world | ... | canned hex fallback | hello_world/ |
+| cmark_dccm | ... | canned hex fallback | cmark_dccm/ |
 | branch_stress | ... | riscv64-unknown-elf-gcc | branch_stress/ |
 
 ## Notes
@@ -88,7 +92,7 @@ cat > "$pkg_dir/overall.md" << 'EOF'
 EOF
 ```
 
-Replace placeholders with actual values. Overall result is `passed` if both tests passed, `failed` if any failed, `mixed` if one passed and one failed.
+Replace placeholders with actual values. Overall result is `passed` if all tests passed, `failed` if all failed, `mixed` if some passed and some failed.
 
 Resulting structure:
 
@@ -96,6 +100,8 @@ Resulting structure:
 artifacts/packages/<YYYYMMDD>/
   overall.md
   hello_world/
+    run.log, metadata.json, summary.md, exec.log, console.log, trace_port.csv, ...
+  cmark_dccm/
     run.log, metadata.json, summary.md, exec.log, console.log, trace_port.csv, ...
   branch_stress/
     run.log, metadata.json, summary.md, exec.log, console.log, trace_port.csv, ...
@@ -121,6 +127,7 @@ If the directory is not a git repository, or if `git add`/`git commit`/`git push
 
 When using this skill:
 
-1. State that you are running the `hello_world` plus `branch_stress` verification loop.
-2. Report both run results and the package directory `artifacts/packages/<YYYYMMDD>/` with its `overall.md` and `hello_world/`, `branch_stress/` subfolders.
-3. Report whether the commit and push of artifacts succeeded or failed (and why, if it failed).
+1. State that you are running the `hello_world`, `cmark_dccm`, and `branch_stress` verification loop **in parallel**.
+2. Launch all three `single-verification-runner` subagents in a single message, then wait for all to return.
+3. Report all three run results and the package directory `artifacts/packages/<YYYYMMDD>/` with its `overall.md` and `hello_world/`, `cmark_dccm/`, `branch_stress/` subfolders.
+4. Report whether the commit and push of artifacts succeeded or failed (and why, if it failed).
