@@ -123,6 +123,22 @@ git push
 
 If the directory is not a git repository, or if `git add`/`git commit`/`git push` fails (e.g. no remote configured, permission denied), report the error and continue. Do not block the rest of the loop on commit/push success.
 
+## Final Notion Status Update
+
+After all verification runs, packaging, and any commit/push attempt are complete, update the linked Notion task status as the final step.
+
+Use this only when the workflow includes a Notion task page ID or URL. If no Notion task was provided, skip this step.
+
+- If any verification failed, set `Status` to `Failed`.
+- If all verifications passed, set `Status` to `Passed`.
+
+```bash
+CallMcpTool: plugin-notion-workspace-notion / notion-update-page
+  { "page_id": "<id>", "command": "update_properties", "properties": { "Status": "Failed" } }
+```
+
+Treat the Notion update as non-blocking: if it fails, report the error after the rest of the workflow results.
+
 ## Response Pattern
 
 When using this skill:
@@ -131,3 +147,4 @@ When using this skill:
 2. Launch all three `single-verification-runner` subagents in a single message, then wait for all to return.
 3. Report all three run results and the package directory `artifacts/packages/<YYYYMMDD>/` with its `overall.md` and `hello_world/`, `cmark_dccm/`, `branch_stress/` subfolders.
 4. Report whether the commit and push of artifacts succeeded or failed (and why, if it failed).
+5. Report whether the final Notion task status update succeeded or failed, if a Notion task was provided.
