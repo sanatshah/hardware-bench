@@ -6,8 +6,8 @@ alwaysApply: false
 
 # RTL Edit Safety
 
-- `bin/inject_bug.sh` uses exact one-line string matching to inject and revert demo bugs. Any reformatting, whitespace change, or comment addition to a target line will break injection/revert. The current target lines are in `dec_decode_ctl.sv`, `lsu_stbuf.sv`, and `ifu_bp_ctl.sv`.
-- Before editing any file under `design/`, run `bin/inject_bug.sh --status` to confirm no bug scenario is active. Editing while a bug is injected creates ambiguous state.
+- `bin/lsu_demo.sh` uses exact one-line string matching to inject and revert demo bugs. Any reformatting, whitespace change, or comment addition to a target line will break injection/revert. The current target lines are in `dec_decode_ctl.sv`, `lsu_stbuf.sv`, and `ifu_bp_ctl.sv`.
+- Before editing any file under `design/`, run `bin/lsu_demo.sh --status` to confirm no bug scenario is active. Editing while a bug is injected creates ambiguous state.
 - After any RTL change, run at least the smoke suite (`bin/run_all_verification.sh --suite smoke`) to catch regressions.
 - Do not rename or move files within `design/` without updating the include lists in `tools/Makefile` and `veer.sv` — the Verilator build will silently drop missing files.
 - Prefer minimal, single-concern edits. Large refactors to RTL should be validated with the full `all` suite before committing.

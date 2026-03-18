@@ -6,11 +6,11 @@ source "$(dirname "$0")/lib.sh"
 usage() {
   cat <<'EOF'
 Usage:
-  ./bin/inject_bug.sh --scenario A
-  ./bin/inject_bug.sh --scenario B
-  ./bin/inject_bug.sh --scenario C
-  ./bin/inject_bug.sh --revert
-  ./bin/inject_bug.sh --status
+  ./bin/lsu_demo.sh --scenario A
+  ./bin/lsu_demo.sh --scenario B
+  ./bin/lsu_demo.sh --scenario C
+  ./bin/lsu_demo.sh --revert
+  ./bin/lsu_demo.sh --status
 
 Scenarios:
   A  Decode priority bug in design/dec/dec_decode_ctl.sv

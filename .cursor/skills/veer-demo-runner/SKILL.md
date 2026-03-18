@@ -34,7 +34,7 @@ Expected outcome:
 Use this for the presentation path that shows a system-level verification failure.
 
 ```bash
-./bin/inject_bug.sh --scenario B
+./bin/lsu_demo.sh --scenario B
 ./bin/run_verification.sh cmark_dccm --emit-webhook
 ```
 
@@ -51,7 +51,7 @@ Expected outcome:
 Use this after the demo or before rerunning baseline verification.
 
 ```bash
-./bin/inject_bug.sh --revert
+./bin/lsu_demo.sh --revert
 ./bin/run_verification.sh hello_world
 ```
 

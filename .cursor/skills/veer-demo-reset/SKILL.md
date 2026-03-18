@@ -10,8 +10,8 @@ Use this skill to leave the demo in a clean, demo-ready state.
 ## Reset Commands
 
 ```bash
-./bin/inject_bug.sh --revert
-./bin/inject_bug.sh --status
+./bin/lsu_demo.sh --revert
+./bin/lsu_demo.sh --status
 ./bin/run_verification.sh hello_world
 ```
 
