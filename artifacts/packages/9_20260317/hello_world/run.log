@@ -4,61 +4,61 @@ veer: Overriding iccm_enable value 0 with 1
 
 VeeR configuration for target=default
 
-veer: dma_bus_tag                    = 1
-veer: sb_bus_tag                     = 1
-veer: ifu_bus_tag                    = 3
-veer: nmi_vec                        = 0x11110000
-veer: ret_stack_size                 = 4
-veer: btb_addr_lo                    = 4
-veer: btb_size                       = 32
-veer: btb_index1_lo                  = 4
-veer: pic_meipt_offset               = 0x3004
-veer: pic_meie_mask                  = 0x1
-veer: pic_meip_count                 = 4
-veer: pic_meigwctrl_mask             = 0x3
-veer: pic_region                     = 0xf
-veer: pic_meigwclr_count             = 8
-veer: pic_meip_offset                = 0x1000
-veer: pic_mpiccfg_mask               = 0x1
-veer: pic_meigwctrl_count            = 8
-veer: pic_meigwctrl_offset           = 0x4000
-veer: pic_meipl_offset               = 0x0000
-veer: pic_meip_mask                  = 0x0
-veer: pic_total_int                  = 8
-veer: pic_meie_offset                = 0x2000
-veer: pic_meigwclr_offset            = 0x5000
-veer: pic_meie_count                 = 8
-veer: pic_mpiccfg_offset             = 0x3000
-veer: pic_meipl_count                = 8
-veer: pic_meipt_mask                 = 0x0
-veer: pic_meipl_mask                 = 0xf
-veer: pic_mpiccfg_count              = 1
-veer: pic_meipt_count                = 8
-veer: pic_size                       = 32
-veer: pic_offset                     = 0xc0000
-veer: pic_meigwclr_mask              = 0x0
-veer: external_mem_hole              = default disabled
-veer: dccm_enable                    = 1
-veer: dccm_offset                    = 0x40000
-veer: dccm_region                    = 0xf
-veer: dccm_size                      = 64
-veer: dccm_num_banks                 = 8
-veer: icache_enable                  = 1
-veer: icache_tag_low                 = 6
-veer: icache_size                    = 16
-veer: dma_buf_depth                  = 4
+veer: iccm_region                    = 0xe
+veer: iccm_enable                    = 1
+veer: iccm_num_banks                 = 8
+veer: iccm_size                      = 512
+veer: iccm_offset                    = 0xe000000
+veer: dec_instbuf_depth              = 4
 veer: fpga_optimize                  = 1
 veer: lsu_num_nbload                 = 8
-veer: dec_instbuf_depth              = 4
 veer: lsu_stbuf_depth                = 8
-veer: iccm_offset                    = 0xe000000
-veer: iccm_enable                    = 1
-veer: iccm_region                    = 0xe
-veer: iccm_size                      = 512
-veer: iccm_num_banks                 = 8
-veer: bht_addr_lo                    = 4
+veer: dma_buf_depth                  = 4
+veer: ret_stack_size                 = 4
+veer: dma_bus_tag                    = 1
+veer: ifu_bus_tag                    = 3
+veer: sb_bus_tag                     = 1
+veer: nmi_vec                        = 0x11110000
+veer: btb_size                       = 32
+veer: btb_addr_lo                    = 4
+veer: btb_index1_lo                  = 4
 veer: bht_size                       = 128
+veer: bht_addr_lo                    = 4
+veer: pic_meie_offset                = 0x2000
+veer: pic_meigwctrl_offset           = 0x4000
+veer: pic_mpiccfg_count              = 1
+veer: pic_total_int                  = 8
+veer: pic_meipt_count                = 8
+veer: pic_meipt_offset               = 0x3004
+veer: pic_meigwclr_mask              = 0x0
+veer: pic_meigwctrl_mask             = 0x3
+veer: pic_meie_count                 = 8
+veer: pic_meipl_mask                 = 0xf
+veer: pic_meie_mask                  = 0x1
+veer: pic_meipl_offset               = 0x0000
+veer: pic_meipl_count                = 8
+veer: pic_meip_mask                  = 0x0
+veer: pic_meigwclr_offset            = 0x5000
+veer: pic_size                       = 32
+veer: pic_region                     = 0xf
+veer: pic_meip_count                 = 4
+veer: pic_meigwctrl_count            = 8
+veer: pic_mpiccfg_mask               = 0x1
+veer: pic_meip_offset                = 0x1000
+veer: pic_meigwclr_count             = 8
+veer: pic_mpiccfg_offset             = 0x3000
+veer: pic_meipt_mask                 = 0x0
+veer: pic_offset                     = 0xc0000
 veer: reset_vec                      = 0x80000000
+veer: icache_size                    = 16
+veer: icache_enable                  = 1
+veer: icache_tag_low                 = 6
+veer: external_mem_hole              = default disabled
+veer: dccm_offset                    = 0x40000
+veer: dccm_size                      = 64
+veer: dccm_region                    = 0xf
+veer: dccm_num_banks                 = 8
+veer: dccm_enable                    = 1
 veer: Writing snapshots/default/common_defines.vh
 veer: Writing snapshots/default/defines.h
 veer: Writing snapshots/default/pd_defines.vh
@@ -76,7 +76,7 @@ verilator --cc -CFLAGS "-std=c++17" snapshots/default/common_defines.vh /workspa
                 --top-module tb_top -exe test_tb_top.cpp --autoflush 
 - V e r i l a t i o n   R e p o r t: Verilator 5.032 2025-01-01 rev (Debian 5.032-1+b2)
 - Verilator: Built from 35.168 MB sources in 117 modules, into 15.338 MB in 22 C++ files needing 0.011 MB
-- Verilator: Walltime 2.956 s (elab=0.230, cvt=2.446, bld=0.000); cpu 2.921 s on 1 threads; alloced 155.105 MB
+- Verilator: Walltime 3.066 s (elab=0.247, cvt=2.540, bld=0.000); cpu 3.033 s on 1 threads; alloced 155.113 MB
 cp /workspace/Cores-VeeR-EH1/testbench/test_tb_top.cpp obj_dir
 make -j -C obj_dir/ -f Vtb_top.mk OPT_FAST="-Os"
 make[1]: Entering directory '/workspace/Cores-VeeR-EH1/obj_dir'
