@@ -292,7 +292,10 @@ module lsu_stbuf
 
    assign cmpen_lo_dc2 = lsu_cmpen_dc2;
    assign cmpaddr_lo_dc2[LSU_SB_BITS-1:$clog2(BYTE_WIDTH)] = lsu_addr_dc2[LSU_SB_BITS-1:$clog2(BYTE_WIDTH)];
-   assign jit_in_same_region = (addr_in_pic_dc2 & addr_in_pic_dc3) | (addr_in_dccm_dc2 & addr_in_dccm_dc3);
+   // Require both PIC and DCCM region predicates: load and store must be in the same region,
+   // and each must be in exactly one of PIC or DCCM (no ambiguous/external forwarding).
+   assign jit_in_same_region = ((addr_in_pic_dc2 & addr_in_pic_dc3) | (addr_in_dccm_dc2 & addr_in_dccm_dc3)) &
+                              (addr_in_pic_dc2 ^ addr_in_dccm_dc2) & (addr_in_pic_dc3 ^ addr_in_dccm_dc3);
 
    // JIT forwarding
    assign stbuf_ldmatch_hi_hi = (end_addr_dc3[LSU_SB_BITS-1:$clog2(BYTE_WIDTH)] == cmpaddr_hi_dc2[LSU_SB_BITS-1:$clog2(BYTE_WIDTH)]) & ~(cmpen_hi_dc2 & lsu_pkt_dc2.dma & ~lsu_pkt_dc3.dma) & jit_in_same_region;

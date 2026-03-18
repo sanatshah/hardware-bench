@@ -1,0 +1,18 @@
+ Image amd-veer-dev Building 
+ Image amd-veer-dev Built 
+ Container amd-veer-eh1-demo Running 
+# Verification Summary
+
+- Test: `dhry`
+- Target: `default`
+- Snapshot: `default`
+- Config params: `<none>`
+- Result: `passed`
+- Toolchain mode: `canned hex fallback`
+- Run log: `/Users/sunny/Projects/amd/artifacts/runs/20260317-180203-dhry/run.log`
+
+## Tail of Run Output
+
+```
+        should be:   0\n  Enum_Comp:         2\n        should be:   2\n  Int_Comp:          17\n        should be:   17\n  Str_Comp:          DHRYSTONE PROGRAM, SOME STRING\n        should be:   DHRYSTONE PROGRAM, SOME STRING\nNext_Ptr_Glob->Ptr_Comp:f0041580\n        should be:   (implementation-dependent), same as above\n  Discr:             0\n        should be:   0\n  Enum_Comp:         1\n        should be:   1\n  Int_Comp:          18\n        should be:   18\n  Str_Comp:          DHRYSTONE PROGRAM, SOME STRING\n        should be:   DHRYSTONE PROGRAM, SOME STRING\nInt_1_Loc:           5\n        should be:   5\nInt_2_Loc:           13\n        should be:   13\nInt_3_Loc:           7\n        should be:   7\nEnum_Loc:            1\n        should be:   1\nStr_1_Loc:           DHRYSTONE PROGRAM, 1'ST STRING\n        should be:   DHRYSTONE PROGRAM, 1'ST STRING\nStr_2_Loc:           DHRYSTONE PROGRAM, 2'ND STRING\n        should be:   DHRYSTONE PROGRAM, 2'ND STRING\n\nRun time = 322180 clocks for 1000 Dhrystones\nDhrystones per Second per MHz: 3103.73\n\nFinished : minstret = 279113, mcycle = 336064\nSee "exec.log" for execution trace with register updates..\n\nTEST_PASSED\n- /workspace/Cores-VeeR-EH1/testbench/tb_top.sv:344: Verilog $finish\n\nVerilatorTB: End of sim
+```

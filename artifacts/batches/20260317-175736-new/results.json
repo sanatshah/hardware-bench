@@ -1,0 +1,6 @@
+{
+  "suite": "new",
+  "passed": 1,
+  "failed": 1,
+  "results": [{"test":"branch_stress","conf_params":"","result":"passed","artifact_dir":"/Users/sunny/Projects/amd/artifacts/runs/20260317-175737-branch_stress"},{"test":"load_store_alias","conf_params":"","result":"failed","artifact_dir":"/Users/sunny/Projects/amd/artifacts/runs/20260317-175748-load_store_alias"}]
+}

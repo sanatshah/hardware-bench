@@ -1,19 +1,28 @@
 ---
 name: run-verification
-description: Runs the fixed AMD VeeR EH1 verification loop for `hello_world` and `branch_stress`, zips each run artifact directory, and publishes a dated Confluence results page for a Jira ticket in AMD-Demo. Use only when explicitly invoked for this workflow.
+description: Runs the fixed VeeR EH1 verification loop for `hello_world` and `branch_stress`, creates a dated package folder with subfolders per test containing output files, commits and pushes the artifacts, publishes results as pages in Notion under RTL Tracker (with each artifact as a subpage), and updates the user-provided Notion task's documentation link and status (Passed/Failed) based on the run. Requires the user to pass in the Notion task (URL, page ID, or task title). Use only when explicitly invoked for this workflow.
 ---
 
-# AMD VeeR Confluence Loop
+# VeeR Notion Loop
 
-Use this skill only when the user explicitly wants the two-program verification loop plus Confluence publication.
+Use this skill only when the user explicitly wants the two-program verification loop plus Notion publication. The user must pass in the Notion task (URL, page ID, or task title) when invoking.
 
 ## Required Inputs
 
-- Get the JIRA ticket ID from the current branch name
-- Access to the AMD-Demo Confluence destination
-- Atlassian MCP access for page discovery, page creation, and Jira transitions
+- **Notion task** (required): The user must pass in the Notion task to update. Accept any of:
+  - **Notion page URL** (e.g. `https://www.notion.so/workspace/Page-Title-abc123def456...`)
+  - **Notion page ID** (UUID, e.g. `abc123def456789...`)
+  - **Task title** (e.g. `AD-1`, `HWV-123`) — search for it via `notion-search`
+- Access to the Notion workspace with an "RTL Tracker" page
+- Notion MCP access for search, page creation, and content updates
 
-If the Jira ticket key is missing, ask for it before doing any work.
+### Resolving the Notion Task
+
+1. If the user provides a URL: extract the page ID from the path (the 32-char hex string before any `?`).
+2. If the user provides a page ID: use it directly.
+3. If the user provides a task title: call `notion-search` with that query and pick the matching task page.
+4. Fetch the task page to get its title; use that title as the run ID for package naming (e.g. `AD-1_20260317`).
+5. If the user does not provide a Notion task, ask for it before doing any work.
 
 ## Workspace Assumptions
 
@@ -21,7 +30,16 @@ If the Jira ticket key is missing, ask for it before doing any work.
 - Verification wrapper: `bin/run_verification.sh`
 - Run artifacts: `artifacts/runs/`
 - Package output: `artifacts/packages/`
-- Environment: Load required variables from `.env` at repo root before any step that needs them (e.g. attachment upload).
+
+## Cleanup Before Run
+
+Before running verification, remove old run artifacts so the new runs produce fresh output in a clean directory:
+
+```bash
+rm -rf artifacts/runs/*
+```
+
+Run this once at the start of the loop, before the first `run_verification.sh` invocation.
 
 ## Verification Loop
 
@@ -36,140 +54,165 @@ After each run:
 
 1. Capture the fresh artifact directory under `artifacts/runs/`.
 2. Read that run's `summary.md` and `metadata.json`.
-3. Record result, toolchain mode, and any failure notes.
+3. Copy the run's output files into `artifacts/packages/<ID>_<YYYYMMDD>/<test_name>/`.
+4. Record result, toolchain mode, and any failure notes.
 
-Do not stop after the first failure unless the user explicitly asks. The page should show both results even if one fails.
+Do not stop after the first failure unless the user explicitly asks. The Notion pages should show both results even if one fails.
 
 ## Packaging
 
-Create a dated package directory:
+Create a dated package directory with subfolders per test:
 
 ```bash
-mkdir -p "artifacts/packages/<YYYYMMDD>-<JIRA-TICKET>"
+pkg_dir="artifacts/packages/<ID>_<YYYYMMDD>"
+mkdir -p "$pkg_dir/hello_world" "$pkg_dir/branch_stress"
 ```
 
-Zip each full run directory while preserving its folder structure:
+Copy each run's output files into the corresponding subfolder:
 
 ```bash
-run_base="$(basename "$run_dir")"
-(cd artifacts/runs && zip -r "../packages/<YYYYMMDD>-<JIRA-TICKET>/${run_base}.zip" "$run_base")
+# After hello_world run
+cp -r "$run_dir"/* "$pkg_dir/hello_world/"
+
+# After branch_stress run
+cp -r "$run_dir"/* "$pkg_dir/branch_stress/"
 ```
 
-Create one zip per program. Keep the original artifact directories in place.
+Resulting structure:
 
-## Atlassian API Reference
+```
+artifacts/packages/<ID>_<YYYYMMDD>/
+  hello_world/
+    run.log, metadata.json, summary.md, exec.log, console.log, trace_port.csv, ...
+  branch_stress/
+    run.log, metadata.json, summary.md, exec.log, console.log, trace_port.csv, ...
+```
 
-For Confluence REST API calls (including attachment upload), Atlassian supports two auth patterns:
+Keep the original artifact directories in `artifacts/runs/` in place.
 
-1. **Basic auth (API token)** — Use the site URL directly:
-   - `https://<your-domain>.atlassian.net/wiki/rest/api/...`
-   - Auth: `-u "$CONFLUENCE_EMAIL:$CONFLUENCE_API_TOKEN"`
+## Commit and Push Artifacts
 
-2. **OAuth 2.0 (3LO)** — Use the API gateway with `cloudId`:
-   - Base: `https://api.atlassian.com/ex/confluence/{cloudId}/{api}`
-   - Example: `https://api.atlassian.com/ex/confluence/564eb250-21c1-45d7-81f9-527d6bf705ad/rest/api/content/12345/child/attachment`
-   - Auth: `-H "Authorization: Bearer $ACCESS_TOKEN"`
-   - Get `cloudId` via `getAccessibleAtlassianResources` or `https://api.atlassian.com/oauth/token/accessible-resources`
+After packaging is complete, commit and push the artifacts. The `artifacts/` directory may be in `.gitignore`; use `git add -f` to include it:
 
-If Basic auth returns 403 on attachment upload, the API token may lack attachment scope. Consider OAuth 2.0 (3LO) with `write:confluence-content` scope. See [OAuth 2.0 (3LO) apps - Construct the request URL](https://developer.atlassian.com/cloud/confluence/oauth-2-3lo-apps/#3-2-construct-the-request-url).
+```bash
+git add -f artifacts/packages/<ID>_<YYYYMMDD>/
+git add -f artifacts/runs/
+git status   # verify staged files
+git commit -m "VeeR verification artifacts: <ID>_<YYYYMMDD>"
+git push
+```
 
-## Confluence Workflow
+If the directory is not a git repository, or if `git add`/`git commit`/`git push` fails (e.g. no remote configured, permission denied), report the error and continue with the Notion workflow. Do not block the rest of the loop on commit/push success.
 
-Before calling any Atlassian MCP tool, read its schema file first.
+## Notion Workflow
 
-Use the Atlassian MCP flow in this order:
+Before calling any Notion MCP tool, read its schema file first.
 
-1. Read the schema files for `getAccessibleAtlassianResources`, `getConfluenceSpaces`, `searchConfluenceUsingCql`, and `createConfluencePage`.
-2. Resolve the correct `cloudId`.
-3. Resolve the AMD-Demo destination. Prefer the AMD-Demo space if it exists. If AMD-Demo is a parent page instead, find its page ID and use that as `parentId`.
-4. Create a page with title `<YYYYMMDD>_<JIRA-TICKET>`.
-5. Use `contentFormat: markdown`.
+Use the Notion MCP flow in this order:
 
-## Jira Status Workflow
+1. Read the schema files for `notion-search`, `notion-create-pages`, and `notion-update-page`.
+2. Search for "RTL Tracker" to locate the parent page.
+3. Create a page with title `<ID>_<YYYYMMDD>` under RTL Tracker.
+4. For each process (hello_world, branch_stress), create a process subpage under `<ID>_<YYYYMMDD>`, then create one subpage per artifact file under each process subpage.
 
-Before calling any Jira transition MCP tool, read its schema file first.
+### Page Hierarchy
 
-After both verification runs finish and you know the overall result:
+```
+RTL Tracker (existing page)
+└── <ID>_<YYYYMMDD> (e.g., HWV-123_20260317)
+    ├── hello_world (process subpage; contains summary overview)
+    │   ├── summary.md
+    │   ├── metadata.json
+    │   ├── exec.log
+    │   ├── console.log
+    │   ├── run.log
+    │   ├── trace_port.csv
+    │   ├── cloud-agent-brief.md
+    │   └── jira-automation-payload.json
+    └── branch_stress
+        ├── summary.md
+        ├── metadata.json
+        ├── exec.log
+        ├── console.log
+        ├── run.log
+        ├── trace_port.csv
+        ├── cloud-agent-brief.md
+        └── jira-automation-payload.json
+```
 
-1. Read the schema files for `getTransitionsForJiraIssue` and `transitionJiraIssue`.
-2. Resolve the correct `cloudId`.
-3. Set the target Jira state:
-   - `Failed` if either verification run failed.
-   - `Passed` only if both verification runs passed.
-4. Call `getTransitionsForJiraIssue` for the ticket and find the transition whose display name matches the target state exactly.
-5. Call `transitionJiraIssue` with that transition ID.
+### Artifact Subpages
 
-If the target transition is not available for the issue, do not guess. Tell the user which state you tried to apply and that the transition was unavailable.
+For each process, create a process subpage first (title: `hello_world` or `branch_stress`) with a brief overview (summary.md content or high-level result). Then create one subpage per artifact file under that process subpage:
 
-## Page Body Format
+| Artifact file | Subpage title | Content |
+| --- | --- | --- |
+| summary.md | summary.md | Full contents as Notion Markdown |
+| metadata.json | metadata.json | JSON in a code block |
+| exec.log | exec.log | Log content; wrap in code block if large |
+| console.log | console.log | Log content |
+| run.log | run.log | Log content |
+| trace_port.csv | trace_port.csv | CSV content; truncate if very large (>~50KB) |
+| cloud-agent-brief.md | cloud-agent-brief.md | Full contents |
+| jira-automation-payload.json | jira-automation-payload.json | JSON in a code block |
 
-Use this body shape:
+Include only artifacts that exist in the package subfolder. Use Notion-flavored Markdown. Fetch the MCP resource at `notion://docs/enhanced-markdown-spec` for the complete specification. For very large files, include a truncated excerpt and note the full file path in the package.
+
+### Creating Pages
+
+1. Call `notion-search` with query "RTL Tracker" to find the parent page ID.
+2. Create the `<ID>_<YYYYMMDD>` page with `notion-create-pages`:
+   - `parent`: `{"page_id": "<rtl_tracker_page_id>"}`
+   - `pages`: one page with `properties: {"title": "<ID>_<YYYYMMDD>"}` and content summarizing the overall run (date, ID, overall result, high-level table).
+3. Fetch the newly created page to get its ID and URL (e.g., `https://www.notion.so/...`).
+4. Create process subpages and artifact subpages:
+   - Create each process subpage (hello_world, branch_stress) under `<ID>_<YYYYMMDD>` with `parent`: `{"page_id": "<id_date_page_id>"}`.
+   - For each process, create artifact subpages under the process subpage: one page per artifact file (summary.md, metadata.json, exec.log, console.log, run.log, trace_port.csv, cloud-agent-brief.md, jira-automation-payload.json). Use the filename (without path) as the subpage title. Set `content` to the file contents—use code blocks for .log, .json, .csv; use Notion Markdown for .md. Truncate files larger than ~50KB and note the package path.
+5. **Update the Notion task**: Use the task page ID the user provided (or resolved from URL/title). Call `notion-update-page` with `command: "update_properties"` to set the task's `Documentation Link` to the top-level page URL and `Status` to `"Passed"` or `"Failed"` based on the overall run result. If property names differ, fetch the task database first to get the exact schema.
+
+### Updating the Notion Task
+
+After creating the top-level `<ID>_<YYYYMMDD>` page:
+
+1. Read the schema for `notion-update-page`.
+2. Use the task page ID that was resolved from the user's input (URL, page ID, or search by title).
+3. Determine the overall result: `"Passed"` if both hello_world and branch_stress passed; `"Failed"` if any failed (including mixed).
+4. Call `notion-update-page`:
+   - `page_id`: the task page ID (from user input)
+   - `command`: `"update_properties"`
+   - `properties`: `{"Documentation Link": "<top_level_page_url>", "Status": "<Passed|Failed>"}` (use exact property names from the task database schema; common alternatives: `documentation link`, `status`, `State`, etc.)
+
+## Page Body Format (ID_DATE page)
+
+Use this body shape for the top-level `<ID>_<YYYYMMDD>` page:
 
 ```markdown
-# AMD VeeR Verification Loop
+# VeeR Verification Loop
 
 - Date: `<YYYYMMDD>`
-- Jira ticket: `<JIRA-TICKET>`
+- ID: `<ID>`
 - Overall result: `<passed|failed|mixed>`
 
 ## High-Level Results
 
-| Program | Result | Toolchain Mode | Artifact Directory | Zip Filename |
-| --- | --- | --- | --- | --- |
-| hello_world | ... | canned hex fallback | ... | ... |
-| branch_stress | ... | riscv64-unknown-elf-gcc | ... | ... |
+| Program | Result | Toolchain Mode | Artifact Subfolder |
+| --- | --- | --- | --- |
+| hello_world | ... | canned hex fallback | hello_world/ |
+| branch_stress | ... | riscv64-unknown-elf-gcc | branch_stress/ |
 
 ## Notes
 
 - Summarize the main pass/fail outcome in 2-4 bullets.
 - If a run failed, include the first useful failure clue from `summary.md`.
-
-## Attachments
-
-- `<zip-name-1>`
-- `<zip-name-2>`
 ```
-
-## Attachment Upload
-
-The Atlassian MCP in this workspace does not expose a dedicated Confluence attachment upload tool. After page creation, upload each zip with the Confluence REST attachment endpoint.
-
-Load required variables from the local `.env` file at repo root:
-
-```bash
-set -a
-source .env
-set +a
-```
-
-Required variables in `.env`:
-
-- `CONFLUENCE_BASE_URL`
-- `CONFLUENCE_EMAIL`
-- `CONFLUENCE_API_TOKEN`
-
-Upload pattern:
-
-```bash
-curl -fsS \
-  -u "$CONFLUENCE_EMAIL:$CONFLUENCE_API_TOKEN" \
-  -H "X-Atlassian-Token: no-check" \
-  -F "file=@${zip_path}" \
-  -F 'minorEdit="true"' \
-  "${CONFLUENCE_BASE_URL}/wiki/rest/api/content/${page_id}/child/attachment"
-```
-
-If `.env` is missing or any of these variables are unset, stop after creating the page and tell the user that attachment upload could not be completed.
-
-If attachment upload returns 403 Forbidden, see **Atlassian API Reference** above for OAuth 2.0 (3LO) and `api.atlassian.com` URL construction.
 
 ## Response Pattern
 
 When using this skill:
 
-1. State that you are running the `hello_world` plus `branch_stress` publication loop.
-2. Report both run results and both artifact directories.
-3. Report the zip output paths.
-4. Report the Confluence page title and URL.
-5. Report the Jira ticket state you applied, or clearly say if the transition could not be completed.
-6. If attachment upload was skipped or failed, say so clearly.
+1. State that you are running the `hello_world` plus `branch_stress` Notion publication loop.
+2. Report both run results and the package directory `artifacts/packages/<ID>_<YYYYMMDD>/` with its `hello_world/` and `branch_stress/` subfolders.
+3. Report whether the commit and push of artifacts succeeded or failed (and why, if it failed).
+4. Report the Notion page hierarchy: RTL Tracker → `<ID>_<YYYYMMDD>` → process subpages (hello_world, branch_stress) → artifact subpages (exec.log, trace_port.csv, etc.).
+5. Report the Notion page URLs or identifiers for the created pages.
+6. Report whether the Notion task was updated (documentation link and status set to Passed/Failed).
+7. If RTL Tracker could not be found, say so clearly and ask the user to create it or provide its URL.

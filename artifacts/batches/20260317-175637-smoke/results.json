@@ -1,0 +1,6 @@
+{
+  "suite": "smoke",
+  "passed": 4,
+  "failed": 0,
+  "results": [{"test":"hello_world","conf_params":"","result":"passed","artifact_dir":"/Users/sunny/Projects/amd/artifacts/runs/20260317-175638-hello_world"},{"test":"branch_stress","conf_params":"","result":"passed","artifact_dir":"/Users/sunny/Projects/amd/artifacts/runs/20260317-175649-branch_stress"},{"test":"csr_smoke","conf_params":"","result":"passed","artifact_dir":"/Users/sunny/Projects/amd/artifacts/runs/20260317-175702-csr_smoke"},{"test":"hello_world_dccm","conf_params":"","result":"passed","artifact_dir":"/Users/sunny/Projects/amd/artifacts/runs/20260317-175714-hello_world_dccm"}]
+}

@@ -1,0 +1,28 @@
+ Image amd-veer-dev Building 
+ Image amd-veer-dev Built 
+ Container amd-veer-eh1-demo Running 
+# Verification Summary
+
+- Test: `load_store_alias`
+- Target: `default`
+- Snapshot: `default`
+- Config params: `<none>`
+- Result: `failed`
+- Toolchain mode: `riscv64-unknown-elf-gcc`
+- Run log: `/Users/sunny/Projects/amd/artifacts/runs/20260317-175748-load_store_alias/run.log`
+
+## Tail of Run Output
+
+```
+veer: pic_meipl_offset               = 0x0000\nveer: iccm_num_banks                 = 8\nveer: iccm_size                      = 512\nveer: iccm_enable                    = 1\nveer: iccm_offset                    = 0xe000000\nveer: iccm_region                    = 0xe\nveer: reset_vec                      = 0x80000000\nveer: ret_stack_size                 = 4\nveer: dccm_offset                    = 0x40000\nveer: dccm_enable                    = 1\nveer: dccm_region                    = 0xf\nveer: dccm_num_banks                 = 8\nveer: dccm_size                      = 64\nveer: icache_enable                  = 1\nveer: icache_tag_low                 = 6\nveer: icache_size                    = 16\nveer: external_mem_hole              = default disabled\nveer: dec_instbuf_depth              = 4\nveer: fpga_optimize                  = 1\nveer: lsu_num_nbload                 = 8\nveer: dma_buf_depth                  = 4\nveer: lsu_stbuf_depth                = 8\nveer: bht_addr_lo                    = 4\nveer: bht_size                       = 128\nveer: Writing snapshots/default/common_defines.vh\nveer: Writing snapshots/default/defines.h\nveer: Writing snapshots/default/pd_defines.vh\nveer: Writing snapshots/default/whisper.json\nveer: Writing snapshots/default/perl_configs.pl\nveer: Writing snapshots/default/link.ld\nriscv64-unknown-elf-cpp -Isnapshots/default  /workspace/Cores-VeeR-EH1/testbench/asm/crt0.s  > crt0.cpp.s\nriscv64-unknown-elf-as -mabi=ilp32 -march=rv32imc_zicsr crt0.cpp.s -o crt0.o\nriscv64-unknown-elf-gcc -Isnapshots/default -g -O3 -funroll-all-loops -mabi=ilp32 -march=rv32imc_zicsr -nostdlib -c /workspace/Cores-VeeR-EH1/testbench/asm/printf.c -o printf.o\nriscv64-unknown-elf-gcc -Isnapshots/default -g -O3 -funroll-all-loops -mabi=ilp32 -march=rv32imc_zicsr -nostdlib -c /workspace/Cores-VeeR-EH1/testbench/asm/load_store_alias.c -o load_store_alias.o\nBuilding load_store_alias\nriscv64-unknown-elf-gcc -mabi=ilp32 -march=rv32imc_zicsr -Wl,-Map=load_store_alias.map -T/workspace/Cores-VeeR-EH1/testbench/link.ld -o load_store_alias.exe crt0.o printf.o load_store_alias.o -nostartfiles -nostdlib -lgcc \n/usr/lib/gcc/riscv64-unknown-elf/14.2.0/../../../riscv64-unknown-elf/bin/ld: load_store_alias.o: in function `main':\n/workspace/Cores-VeeR-EH1/testbench/asm/load_store_alias.c:7:(.text.startup+0x14): undefined reference to `memset'\ncollect2: error: ld returned 1 exit status\nmake: *** [/workspace/Cores-VeeR-EH1/tools/Makefile:171: program.hex] Error 1
+```
+
+## Tail of Exec Trace
+
+```
+
+```
+
+Failure artifacts written to /Users/sunny/Projects/amd/artifacts/runs/20260317-175748-load_store_alias
+JIRA automation payload: /Users/sunny/Projects/amd/artifacts/runs/20260317-175748-load_store_alias/jira-automation-payload.json
+Cloud agent handoff: /Users/sunny/Projects/amd/artifacts/runs/20260317-175748-load_store_alias/cloud-agent-brief.md

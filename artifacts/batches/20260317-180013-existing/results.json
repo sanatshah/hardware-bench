@@ -1,0 +1,6 @@
+{
+  "suite": "existing",
+  "passed": 7,
+  "failed": 0,
+  "results": [{"test":"hello_world","conf_params":"","result":"passed","artifact_dir":"/Users/sunny/Projects/amd/artifacts/runs/20260317-180014-hello_world"},{"test":"hello_world_dccm","conf_params":"","result":"passed","artifact_dir":"/Users/sunny/Projects/amd/artifacts/runs/20260317-180025-hello_world_dccm"},{"test":"hello_world_iccm","conf_params":"-set=iccm_enable","result":"passed","artifact_dir":"/Users/sunny/Projects/amd/artifacts/runs/20260317-180038-hello_world_iccm"},{"test":"cmark","conf_params":"","result":"passed","artifact_dir":"/Users/sunny/Projects/amd/artifacts/runs/20260317-180049-cmark"},{"test":"cmark_dccm","conf_params":"","result":"passed","artifact_dir":"/Users/sunny/Projects/amd/artifacts/runs/20260317-180116-cmark_dccm"},{"test":"cmark_iccm","conf_params":"-set=iccm_enable","result":"passed","artifact_dir":"/Users/sunny/Projects/amd/artifacts/runs/20260317-180140-cmark_iccm"},{"test":"dhry","conf_params":"","result":"passed","artifact_dir":"/Users/sunny/Projects/amd/artifacts/runs/20260317-180203-dhry"}]
+}
