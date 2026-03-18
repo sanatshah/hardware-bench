@@ -1,0 +1,17 @@
+---
+description: Conventions for shell scripts in the bin/ directory
+globs: bin/*.sh
+alwaysApply: false
+---
+
+# Shell Script Conventions
+
+- Every script starts with `#!/usr/bin/env bash` and `set -euo pipefail`.
+- Source shared helpers with `source "$(dirname "$0")/lib.sh"` as the first action after `set`.
+- Use `lib.sh` helpers (`workspace_root`, `repo_root`, `ensure_container`, `compose_exec`, `fresh_run_dir`) instead of reimplementing paths or Docker commands.
+- Include a `usage()` function that prints to stdout with `cat <<'EOF'` and covers all flags and environment variables.
+- Parse flags with a `while [[ $# -gt 0 ]]; do case "$1" in ...` loop; always handle `-h|--help` and `*) unknown`.
+- Never run Verilator or `make` directly on the host; always go through `compose_exec` so the build happens inside the `veer-dev` container.
+- Write results to `$(fresh_run_dir "$test_name")` so every run gets a timestamped, isolated artifact directory.
+- Use `rg` (ripgrep) instead of `grep` for output scanning (e.g., checking for `TEST_PASSED`).
+- Quote all variable expansions and file paths; prefer `printf '%s\n'` over bare `echo` for data output.

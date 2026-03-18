@@ -64,7 +64,7 @@ scenario_target() {
 scenario_original() {
   case "$1" in
     A) printf '%s\n' "                                  (~i1_dp.alu & i1_rs2_class_d.sec & i1_rs2_match_e1_e3 & ~i1_dp.store) & ~disable_secondary);" ;;
-    B) printf '%s\n' "   assign jit_in_same_region = (addr_in_pic_dc2 & addr_in_pic_dc3) | (addr_in_dccm_dc2 & addr_in_dccm_dc3);" ;;
+    B) printf '%s\n' "   assign jit_in_same_region = ((addr_in_pic_dc2 & addr_in_pic_dc3) | (addr_in_dccm_dc2 & addr_in_dccm_dc3)) &" ;;
     C) printf '%s\n' "   assign exu_mp_tgt[11:0]  = exu_mp_pkt.toffset[11:0] ;  // target offset" ;;
     *) return 1 ;;
   esac
@@ -73,7 +73,7 @@ scenario_original() {
 scenario_patched() {
   case "$1" in
     A) printf '%s\n' "                                  (~i1_dp.alu & i1_rs2_class_d.sec & i1_rs2_match_e1_e3 & ~i1_dp.store & ~disable_secondary));" ;;
-    B) printf '%s\n' "   assign jit_in_same_region = (addr_in_pic_dc2 & addr_in_pic_dc3) & (addr_in_dccm_dc2 & addr_in_dccm_dc3);" ;;
+    B) printf '%s\n' "   assign jit_in_same_region = ((addr_in_pic_dc2 & addr_in_pic_dc3) & (addr_in_dccm_dc2 & addr_in_dccm_dc3)) &" ;;
     C) printf '%s\n' "   assign exu_mp_tgt[11:0]  = exu_mp_pkt.boffset[11:0] ;  // target offset" ;;
     *) return 1 ;;
   esac
