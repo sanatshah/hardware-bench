@@ -1,6 +1,6 @@
 ---
 name: run-verification
-description: Runs the fixed VeeR EH1 verification loop for `hello_world` and `branch_stress`, creates a dated package folder with subfolders per test containing output files, commits and pushes the artifacts, publishes results as pages in Notion under RTL Tracker (with each artifact as a subpage), and updates the user-provided Notion task's documentation link and status (Passed/Failed) based on the run. Requires the user to pass in the Notion task (URL, page ID, or task title). Use only when explicitly invoked for this workflow.
+description: Runs the fixed VeeR EH1 verification loop for `hello_world` and `branch_stress`, creates a dated package folder with subfolders per test containing output files, commits and pushes the artifacts, publishes results as pages in Notion under RTL (with each artifact as a subpage), and updates the user-provided Notion task's documentation link and status (Passed/Failed) based on the run. Requires the user to pass in the Notion task (URL, page ID, or task title). Use only when explicitly invoked for this workflow.
 ---
 
 # VeeR Notion Loop
@@ -13,7 +13,7 @@ Use this skill only when the user explicitly wants the two-program verification 
   - **Notion page URL** (e.g. `https://www.notion.so/workspace/Page-Title-abc123def456...`)
   - **Notion page ID** (UUID, e.g. `abc123def456789...`)
   - **Task title** (e.g. `AD-1`, `HWV-123`) — search for it via `notion-search`
-- Access to the Notion workspace with an "RTL Tracker" page
+- Access to the Notion workspace with an "RTL" page
 - Notion MCP access for search, page creation, and content updates
 
 ### Resolving the Notion Task
@@ -78,10 +78,37 @@ cp -r "$run_dir"/* "$pkg_dir/hello_world/"
 cp -r "$run_dir"/* "$pkg_dir/branch_stress/"
 ```
 
+After both runs complete, write an overall pass/fail markdown file at the package root:
+
+```bash
+cat > "$pkg_dir/overall.md" << 'EOF'
+# VeeR Verification Loop
+
+- Date: <YYYYMMDD>
+- ID: <ID>
+- Overall result: <passed|failed|mixed>
+
+## High-Level Results
+
+| Program | Result | Toolchain Mode | Artifact Subfolder |
+| --- | --- | --- | --- |
+| hello_world | ... | canned hex fallback | hello_world/ |
+| branch_stress | ... | riscv64-unknown-elf-gcc | branch_stress/ |
+
+## Notes
+
+- Summarize the main pass/fail outcome in 2-4 bullets.
+- If a run failed, include the first useful failure clue from summary.md.
+EOF
+```
+
+Replace placeholders with actual values. Overall result is `passed` if both tests passed, `failed` if any failed, `mixed` if one passed and one failed.
+
 Resulting structure:
 
 ```
 artifacts/packages/<ID>_<YYYYMMDD>/
+  overall.md
   hello_world/
     run.log, metadata.json, summary.md, exec.log, console.log, trace_port.csv, ...
   branch_stress/
@@ -111,14 +138,14 @@ Before calling any Notion MCP tool, read its schema file first.
 Use the Notion MCP flow in this order:
 
 1. Read the schema files for `notion-search`, `notion-create-pages`, and `notion-update-page`.
-2. Search for "RTL Tracker" to locate the parent page.
-3. Create a page with title `<ID>_<YYYYMMDD>` under RTL Tracker.
+2. Search for "RTL" to locate the parent page.
+3. Create a page with title `<ID>_<YYYYMMDD>` under RTL.
 4. For each process (hello_world, branch_stress), create a process subpage under `<ID>_<YYYYMMDD>`, then create one subpage per artifact file under each process subpage.
 
 ### Page Hierarchy
 
 ```
-RTL Tracker (existing page)
+RTL (existing page)
 └── <ID>_<YYYYMMDD> (e.g., HWV-123_20260317)
     ├── hello_world (process subpage; contains summary overview)
     │   ├── summary.md
@@ -159,7 +186,7 @@ Include only artifacts that exist in the package subfolder. Use Notion-flavored 
 
 ### Creating Pages
 
-1. Call `notion-search` with query "RTL Tracker" to find the parent page ID.
+1. Call `notion-search` with query "RTL" to find the parent page ID.
 2. Create the `<ID>_<YYYYMMDD>` page with `notion-create-pages`:
    - `parent`: `{"page_id": "<rtl_tracker_page_id>"}`
    - `pages`: one page with `properties: {"title": "<ID>_<YYYYMMDD>"}` and content summarizing the overall run (date, ID, overall result, high-level table).
@@ -167,7 +194,7 @@ Include only artifacts that exist in the package subfolder. Use Notion-flavored 
 4. Create process subpages and artifact subpages:
    - Create each process subpage (hello_world, branch_stress) under `<ID>_<YYYYMMDD>` with `parent`: `{"page_id": "<id_date_page_id>"}`.
    - For each process, create artifact subpages under the process subpage: one page per artifact file (summary.md, metadata.json, exec.log, console.log, run.log, trace_port.csv, cloud-agent-brief.md, jira-automation-payload.json). Use the filename (without path) as the subpage title. Set `content` to the file contents—use code blocks for .log, .json, .csv; use Notion Markdown for .md. Truncate files larger than ~50KB and note the package path.
-5. **Update the Notion task**: Use the task page ID the user provided (or resolved from URL/title). Call `notion-update-page` with `command: "update_properties"` to set the task's `Documentation Link` to the top-level page URL and `Status` to `"Passed"` or `"Failed"` based on the overall run result. If property names differ, fetch the task database first to get the exact schema.
+5. **Update the Notion task**: Use the task page ID the user provided (or resolved from URL/title). Call `notion-update-page` with `command: "update_properties"` to set the task's `Documentation Link` to the path to the artifacts in the repo (e.g. `artifacts/packages/<ID>_<YYYYMMDD>/`) and `Status` to `"Passed"` or `"Failed"` based on the overall run result. If property names differ, fetch the task database first to get the exact schema.
 
 ### Updating the Notion Task
 
@@ -179,7 +206,7 @@ After creating the top-level `<ID>_<YYYYMMDD>` page:
 4. Call `notion-update-page`:
    - `page_id`: the task page ID (from user input)
    - `command`: `"update_properties"`
-   - `properties`: `{"Documentation Link": "<top_level_page_url>", "Status": "<Passed|Failed>"}` (use exact property names from the task database schema; common alternatives: `documentation link`, `status`, `State`, etc.)
+   - `properties`: `{"Documentation Link": "artifacts/packages/<ID>_<YYYYMMDD>/", "Status": "<Passed|Failed>"}` (use exact property names from the task database schema; common alternatives: `documentation link`, `status`, `State`, etc.)
 
 ## Page Body Format (ID_DATE page)
 
@@ -210,9 +237,9 @@ Use this body shape for the top-level `<ID>_<YYYYMMDD>` page:
 When using this skill:
 
 1. State that you are running the `hello_world` plus `branch_stress` Notion publication loop.
-2. Report both run results and the package directory `artifacts/packages/<ID>_<YYYYMMDD>/` with its `hello_world/` and `branch_stress/` subfolders.
+2. Report both run results and the package directory `artifacts/packages/<ID>_<YYYYMMDD>/` with its `overall.md` and `hello_world/`, `branch_stress/` subfolders.
 3. Report whether the commit and push of artifacts succeeded or failed (and why, if it failed).
-4. Report the Notion page hierarchy: RTL Tracker → `<ID>_<YYYYMMDD>` → process subpages (hello_world, branch_stress) → artifact subpages (exec.log, trace_port.csv, etc.).
+4. Report the Notion page hierarchy: RTL → `<ID>_<YYYYMMDD>` → process subpages (hello_world, branch_stress) → artifact subpages (exec.log, trace_port.csv, etc.).
 5. Report the Notion page URLs or identifiers for the created pages.
 6. Report whether the Notion task was updated (documentation link and status set to Passed/Failed).
-7. If RTL Tracker could not be found, say so clearly and ask the user to create it or provide its URL.
+7. If RTL could not be found, say so clearly and ask the user to create it or provide its URL.
