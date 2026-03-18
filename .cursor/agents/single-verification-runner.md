@@ -1,5 +1,6 @@
 ---
 name: single-verification-runner
+model: gpt-5.4-medium
 description: Runs one AMD VeeR EH1 verification test (single process) using bin/run_verification.sh. Use proactively when the user asks to run a single verification test, execute one demo workload, rerun one failing case, verify one named test, or run verification for a single process.
 ---
 

@@ -16,4 +16,4 @@
 
 - `hello_world` passed cleanly using canned hex fallback.
 - `branch_stress` passed using the external RISC-V toolchain build.
-- `cmark_dccm` failed because CoreMark CRC values were incorrect (`list=0x3a84` vs `0xe714`, `matrix=0x0` vs `0x1fd7`, `state=0xe10b` vs `0x8e3a`).
+- `cmark_dccm` failed during the Verilator build when generated dependency files such as `Vtb_top___024root__DepSet_h9ad02603__0.d` could not be opened or created, and `make` exited with `Error 2`.
