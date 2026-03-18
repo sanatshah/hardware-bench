@@ -136,8 +136,13 @@ module lsu_stbuf
    logic [DEPTH-1:0][DATA_WIDTH-1:0] stbuf_datain;
    logic [DEPTH-1:0][BYTE_WIDTH-1:0]  stbuf_byteenin;
 
-   logic [7:0]             ldst_byteen_dc3;
+   logic [7:0]             ldst_byteen_dc2, ldst_byteen_dc3;
+   logic [7:0]             ldst_byteen_ext_dc2;
    logic [7:0]             store_byteen_ext_dc3;
+   logic [BYTE_WIDTH-1:0]  load_byteen_hi_dc2;
+   logic [BYTE_WIDTH-1:0]  load_byteen_lo_dc2;
+   logic [BYTE_WIDTH-1:0]  fwdlane_en_hi_dc2;
+   logic [BYTE_WIDTH-1:0]  fwdlane_en_lo_dc2;
    logic [BYTE_WIDTH-1:0]  store_byteen_hi_dc3;
    logic [BYTE_WIDTH-1:0]  store_byteen_lo_dc3;
 
@@ -160,7 +165,7 @@ module lsu_stbuf
 
    logic                   cmpen_hi_dc2, cmpen_lo_dc2, jit_in_same_region;
 
-   logic [LSU_SB_BITS-1:$clog2(BYTE_WIDTH)]  cmpaddr_hi_dc2, cmpaddr_lo_dc2;
+   logic [LSU_SB_BITS-1:0]  cmpaddr_hi_dc2, cmpaddr_lo_dc2;
 
    logic                   stbuf_ldmatch_hi_hi, stbuf_ldmatch_hi_lo;
    logic                   stbuf_ldmatch_lo_hi, stbuf_ldmatch_lo_lo;
@@ -177,10 +182,23 @@ module lsu_stbuf
    logic [BYTE_WIDTH-1:0]            stbuf_fwdbyteen_hi_dc2, stbuf_fwdbyteen_lo_dc2;
    logic [BYTE_WIDTH-1:0]            stbuf_fwdbyteen_hi_fn_dc2, stbuf_fwdbyteen_lo_fn_dc2;
    logic                             stbuf_load_repair_dc5;
+
+   function automatic logic word_addr_match(input logic [LSU_SB_BITS-1:0] addr_a, input logic [LSU_SB_BITS-1:0] addr_b);
+      word_addr_match = (addr_a[LSU_SB_BITS-1:$clog2(BYTE_WIDTH)] == addr_b[LSU_SB_BITS-1:$clog2(BYTE_WIDTH)]);
+   endfunction
+
    //----------------------------------------
    // Logic starts here
    //----------------------------------------
    // Create high/low byte enables
+   assign ldst_byteen_dc2[7:0] = ({8{lsu_pkt_dc2.by}}    & 8'b0000_0001) |
+                                 ({8{lsu_pkt_dc2.half}}  & 8'b0000_0011) |
+                                 ({8{lsu_pkt_dc2.word}}  & 8'b0000_1111) |
+                                 ({8{lsu_pkt_dc2.dword}} & 8'b1111_1111);
+   assign ldst_byteen_ext_dc2[7:0] = ldst_byteen_dc2[7:0] << lsu_addr_dc2[1:0];
+   assign load_byteen_hi_dc2[BYTE_WIDTH-1:0] = ldst_byteen_ext_dc2[7:4];
+   assign load_byteen_lo_dc2[BYTE_WIDTH-1:0] = ldst_byteen_ext_dc2[3:0];
+
    assign ldst_byteen_dc3[7:0] = ({8{lsu_pkt_dc3.by}}   & 8'b0000_0001) |
                                  ({8{lsu_pkt_dc3.half}} & 8'b0000_0011) |
                                  ({8{lsu_pkt_dc3.word}} & 8'b0000_1111) |
@@ -188,6 +206,10 @@ module lsu_stbuf
    assign store_byteen_ext_dc3[7:0] = ldst_byteen_dc3[7:0] << lsu_addr_dc3[1:0];
    assign store_byteen_hi_dc3[BYTE_WIDTH-1:0] = store_byteen_ext_dc3[7:4];
    assign store_byteen_lo_dc3[BYTE_WIDTH-1:0] = store_byteen_ext_dc3[3:0];
+   // Loads only forward overlapping byte lanes. Stores still need full-word visibility
+   // so ECC reconstruction can pull untouched bytes from older store-buffer entries.
+   assign fwdlane_en_hi_dc2[BYTE_WIDTH-1:0] = lsu_pkt_dc2.load ? load_byteen_hi_dc2[BYTE_WIDTH-1:0] : {BYTE_WIDTH{1'b1}};
+   assign fwdlane_en_lo_dc2[BYTE_WIDTH-1:0] = lsu_pkt_dc2.load ? load_byteen_lo_dc2[BYTE_WIDTH-1:0] : {BYTE_WIDTH{1'b1}};
 
    assign RdPtrPlus1[DEPTH_LOG2-1:0] = RdPtr[DEPTH_LOG2-1:0] + 1'b1;
    assign WrPtrPlus1[DEPTH_LOG2-1:0] = WrPtr[DEPTH_LOG2-1:0] + 1'b1;
@@ -288,26 +310,26 @@ module lsu_stbuf
 
    // Load forwarding logic
    assign cmpen_hi_dc2 = lsu_cmpen_dc2 & ldst_dual_dc2;
-   assign cmpaddr_hi_dc2[LSU_SB_BITS-1:$clog2(BYTE_WIDTH)] = end_addr_dc2[LSU_SB_BITS-1:$clog2(BYTE_WIDTH)];
+   assign cmpaddr_hi_dc2[LSU_SB_BITS-1:0] = end_addr_dc2[LSU_SB_BITS-1:0];
 
    assign cmpen_lo_dc2 = lsu_cmpen_dc2;
-   assign cmpaddr_lo_dc2[LSU_SB_BITS-1:$clog2(BYTE_WIDTH)] = lsu_addr_dc2[LSU_SB_BITS-1:$clog2(BYTE_WIDTH)];
+   assign cmpaddr_lo_dc2[LSU_SB_BITS-1:0] = lsu_addr_dc2[LSU_SB_BITS-1:0];
    // Require both PIC and DCCM region predicates: load and store must be in the same region,
    // and each must be in exactly one of PIC or DCCM (no ambiguous/external forwarding).
-   assign jit_in_same_region = ((addr_in_pic_dc2 & addr_in_pic_dc3) | (addr_in_dccm_dc2 & addr_in_dccm_dc3)) &
+   assign jit_in_same_region = ((addr_in_pic_dc2 & addr_in_pic_dc3) & (addr_in_dccm_dc2 & addr_in_dccm_dc3)) &
                               (addr_in_pic_dc2 ^ addr_in_dccm_dc2) & (addr_in_pic_dc3 ^ addr_in_dccm_dc3);
 
    // JIT forwarding
-   assign stbuf_ldmatch_hi_hi = (end_addr_dc3[LSU_SB_BITS-1:$clog2(BYTE_WIDTH)] == cmpaddr_hi_dc2[LSU_SB_BITS-1:$clog2(BYTE_WIDTH)]) & ~(cmpen_hi_dc2 & lsu_pkt_dc2.dma & ~lsu_pkt_dc3.dma) & jit_in_same_region;
-   assign stbuf_ldmatch_hi_lo = (lsu_addr_dc3[LSU_SB_BITS-1:$clog2(BYTE_WIDTH)] == cmpaddr_hi_dc2[LSU_SB_BITS-1:$clog2(BYTE_WIDTH)]) & ~(cmpen_hi_dc2 & lsu_pkt_dc2.dma & ~lsu_pkt_dc3.dma) & jit_in_same_region;
-   assign stbuf_ldmatch_lo_hi = (end_addr_dc3[LSU_SB_BITS-1:$clog2(BYTE_WIDTH)] == cmpaddr_lo_dc2[LSU_SB_BITS-1:$clog2(BYTE_WIDTH)]) & ~(cmpen_lo_dc2 & lsu_pkt_dc2.dma & ~lsu_pkt_dc3.dma) & jit_in_same_region;
-   assign stbuf_ldmatch_lo_lo = (lsu_addr_dc3[LSU_SB_BITS-1:$clog2(BYTE_WIDTH)] == cmpaddr_lo_dc2[LSU_SB_BITS-1:$clog2(BYTE_WIDTH)]) & ~(cmpen_lo_dc2 & lsu_pkt_dc2.dma & ~lsu_pkt_dc3.dma) & jit_in_same_region;
+   assign stbuf_ldmatch_hi_hi = word_addr_match(end_addr_dc3[LSU_SB_BITS-1:0], cmpaddr_hi_dc2[LSU_SB_BITS-1:0]) & ~(cmpen_hi_dc2 & lsu_pkt_dc2.dma & ~lsu_pkt_dc3.dma) & jit_in_same_region;
+   assign stbuf_ldmatch_hi_lo = word_addr_match(lsu_addr_dc3[LSU_SB_BITS-1:0], cmpaddr_hi_dc2[LSU_SB_BITS-1:0]) & ~(cmpen_hi_dc2 & lsu_pkt_dc2.dma & ~lsu_pkt_dc3.dma) & jit_in_same_region;
+   assign stbuf_ldmatch_lo_hi = word_addr_match(end_addr_dc3[LSU_SB_BITS-1:0], cmpaddr_lo_dc2[LSU_SB_BITS-1:0]) & ~(cmpen_lo_dc2 & lsu_pkt_dc2.dma & ~lsu_pkt_dc3.dma) & jit_in_same_region;
+   assign stbuf_ldmatch_lo_lo = word_addr_match(lsu_addr_dc3[LSU_SB_BITS-1:0], cmpaddr_lo_dc2[LSU_SB_BITS-1:0]) & ~(cmpen_lo_dc2 & lsu_pkt_dc2.dma & ~lsu_pkt_dc3.dma) & jit_in_same_region;
 
    for (genvar i=0; i<BYTE_WIDTH; i++) begin
-      assign stbuf_fwdbyteen_hi_hi[i] = stbuf_ldmatch_hi_hi & store_byteen_hi_dc3[i] & ldst_stbuf_reqvld_dc3 & dual_stbuf_write_dc3;
-      assign stbuf_fwdbyteen_hi_lo[i] = stbuf_ldmatch_hi_lo & store_byteen_lo_dc3[i] & ldst_stbuf_reqvld_dc3;
-      assign stbuf_fwdbyteen_lo_hi[i] = stbuf_ldmatch_lo_hi & store_byteen_hi_dc3[i] & ldst_stbuf_reqvld_dc3 & dual_stbuf_write_dc3;
-      assign stbuf_fwdbyteen_lo_lo[i] = stbuf_ldmatch_lo_lo & store_byteen_lo_dc3[i] & ldst_stbuf_reqvld_dc3;
+      assign stbuf_fwdbyteen_hi_hi[i] = stbuf_ldmatch_hi_hi & store_byteen_hi_dc3[i] & fwdlane_en_hi_dc2[i] & ldst_stbuf_reqvld_dc3 & dual_stbuf_write_dc3;
+      assign stbuf_fwdbyteen_hi_lo[i] = stbuf_ldmatch_hi_lo & store_byteen_lo_dc3[i] & fwdlane_en_hi_dc2[i] & ldst_stbuf_reqvld_dc3;
+      assign stbuf_fwdbyteen_lo_hi[i] = stbuf_ldmatch_lo_hi & store_byteen_hi_dc3[i] & fwdlane_en_lo_dc2[i] & ldst_stbuf_reqvld_dc3 & dual_stbuf_write_dc3;
+      assign stbuf_fwdbyteen_lo_lo[i] = stbuf_ldmatch_lo_lo & store_byteen_lo_dc3[i] & fwdlane_en_lo_dc2[i] & ldst_stbuf_reqvld_dc3;
 
       assign stbuf_fwddata_hi_hi[(8*i)+7:(8*i)] = {8{stbuf_fwdbyteen_hi_hi[i]}} & store_ecc_datafn_hi_dc3[(8*i)+7:(8*i)];
       assign stbuf_fwddata_hi_lo[(8*i)+7:(8*i)] = {8{stbuf_fwdbyteen_hi_lo[i]}} & store_ecc_datafn_lo_dc3[(8*i)+7:(8*i)];
@@ -320,16 +342,16 @@ module lsu_stbuf
       stbuf_fwdbyteen_hi_dc2[BYTE_WIDTH-1:0]   = '0;
       stbuf_fwdbyteen_lo_dc2[BYTE_WIDTH-1:0]   = '0;
       for (int i=0; i<DEPTH; i++) begin
-         stbuf_ldmatch_hi[i] = (stbuf_addr[i][LSU_SB_BITS-1:$clog2(BYTE_WIDTH)] == cmpaddr_hi_dc2[LSU_SB_BITS-1:$clog2(BYTE_WIDTH)]) &
+         stbuf_ldmatch_hi[i] = word_addr_match(stbuf_addr[i][LSU_SB_BITS-1:0], cmpaddr_hi_dc2[LSU_SB_BITS-1:0]) &
                                (stbuf_drain_vld[i] | ~lsu_pkt_dc2.dma) & ~stbuf_flush_vld[i] & ((stbuf_addr_in_pic[i] & addr_in_pic_dc2) | (~stbuf_addr_in_pic[i] & addr_in_dccm_dc2));
-         stbuf_ldmatch_lo[i] = (stbuf_addr[i][LSU_SB_BITS-1:$clog2(BYTE_WIDTH)] == cmpaddr_lo_dc2[LSU_SB_BITS-1:$clog2(BYTE_WIDTH)]) &
+         stbuf_ldmatch_lo[i] = word_addr_match(stbuf_addr[i][LSU_SB_BITS-1:0], cmpaddr_lo_dc2[LSU_SB_BITS-1:0]) &
                                (stbuf_drain_vld[i] | ~lsu_pkt_dc2.dma) & ~stbuf_flush_vld[i] & ((stbuf_addr_in_pic[i] & addr_in_pic_dc2) | (~stbuf_addr_in_pic[i] & addr_in_dccm_dc2));
 
          for (int j=0; j<BYTE_WIDTH; j++) begin
-            stbuf_fwdbyteenvec_hi[i][j] = stbuf_ldmatch_hi[i] & stbuf_byteen[i][j] & stbuf_data_vld[i];
+            stbuf_fwdbyteenvec_hi[i][j] = stbuf_ldmatch_hi[i] & stbuf_byteen[i][j] & fwdlane_en_hi_dc2[j] & stbuf_data_vld[i];
             stbuf_fwdbyteen_hi_dc2[j] |= stbuf_fwdbyteenvec_hi[i][j];
 
-            stbuf_fwdbyteenvec_lo[i][j] = stbuf_ldmatch_lo[i] & stbuf_byteen[i][j] & stbuf_data_vld[i];
+            stbuf_fwdbyteenvec_lo[i][j] = stbuf_ldmatch_lo[i] & stbuf_byteen[i][j] & fwdlane_en_lo_dc2[j] & stbuf_data_vld[i];
             stbuf_fwdbyteen_lo_dc2[j] |= stbuf_fwdbyteenvec_lo[i][j];
          end
       end
@@ -405,6 +427,8 @@ module lsu_stbuf
    assert_drainorflushvld_notvld: assert #0 (~(|((stbuf_drain_vld[DEPTH-1:0] | stbuf_flush_vld[DEPTH-1:0]) & ~stbuf_data_vld[DEPTH-1:0])));
    assert_drainAndflushvld:       assert #0 (~(|(stbuf_drain_vld[DEPTH-1:0] & stbuf_flush_vld[DEPTH-1:0])));
    assert_stbufempty:             assert #0 (~lsu_stbuf_empty_any | lsu_stbuf_nodma_empty_any);
+   assert_load_fwdbyteen_hi_overlap: assert #0 (~lsu_pkt_dc2.load | ~|(stbuf_fwdbyteen_hi_fn_dc2[BYTE_WIDTH-1:0] & ~load_byteen_hi_dc2[BYTE_WIDTH-1:0]));
+   assert_load_fwdbyteen_lo_overlap: assert #0 (~lsu_pkt_dc2.load | ~|(stbuf_fwdbyteen_lo_fn_dc2[BYTE_WIDTH-1:0] & ~load_byteen_lo_dc2[BYTE_WIDTH-1:0]));
 
    property ldecc_stbuffull_commit;
       @(posedge clk)  disable iff(~rst_l) (load_stbuf_reqvld_dc3 & lsu_load_ecc_stbuf_full_dc3) |-> ##2 (lsu_commit_dc5 == 1'b0);
