@@ -6,7 +6,7 @@
 - Config params: `<none>`
 - Result: `passed`
 - Toolchain mode: `canned hex fallback`
-- Run log: `/Users/sunny/Projects/amd/artifacts/runs/20260317-225949-hello_world/run.log`
+- Run log: `/Users/sunny/Projects/amd/artifacts/runs/20260317-231525-hello_world/run.log`
 
 ## Tail of Run Output
 

@@ -6,7 +6,7 @@
 - Config params: `<none>`
 - Result: `passed`
 - Toolchain mode: `riscv64-unknown-elf-gcc`
-- Run log: `/Users/sunny/Projects/amd/artifacts/runs/20260317-230007-branch_stress/run.log`
+- Run log: `/Users/sunny/Projects/amd/artifacts/runs/20260317-231601-branch_stress/run.log`
 
 ## Tail of Run Output
 

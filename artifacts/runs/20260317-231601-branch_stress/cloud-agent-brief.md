@@ -1,14 +1,14 @@
 # Cloud Agent Handoff
 
-The verification run for `hello_world` on target `default` finished with result `passed`.
+The verification run for `branch_stress` on target `default` finished with result `passed`.
 
 ## Artifact Directory
 
-`/Users/sunny/Projects/amd/artifacts/runs/20260317-225949-hello_world`
+`/Users/sunny/Projects/amd/artifacts/runs/20260317-231601-branch_stress`
 
 ## What JIRA Automation Should Do
 
-1. Create or update a bug with the summary from `/Users/sunny/Projects/amd/artifacts/runs/20260317-225949-hello_world/jira-automation-payload.json`.
+1. Create or update a bug with the summary from `/Users/sunny/Projects/amd/artifacts/runs/20260317-231601-branch_stress/jira-automation-payload.json`.
 2. Attach the run log tail and exec trace tail.
 3. Dispatch four scoped Cursor cloud agents in parallel using the prompts in `bin/investigator-prompts/`.
 4. Have each agent post findings back to the Jira issue as comments.
