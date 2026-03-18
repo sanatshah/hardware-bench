@@ -1,0 +1,18 @@
+2K performance run parameters for coremark.
+CoreMark Size    : 666
+Total ticks      : 230948
+Total time (secs): 230
+Iterat/Sec/MHz   : 4.34
+Iterations       : 1
+Compiler version : GCC9.2.0
+
+Compiler flags   : -O2
+
+Memory location  : STATIC
+
+seedcrc          : 0xe9f5
+[0]crclist       : 0xe714
+[0]crcmatrix     : 0x1fd7
+[0]crcstate      : 0x8e3a
+[0]crcfinal      : 0xe714
+Correct operation validated. See readme.txt for run and reporting rules.

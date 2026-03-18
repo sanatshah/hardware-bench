@@ -1,0 +1,10 @@
+{
+  "test": "cmark_dccm",
+  "target": "default",
+  "snapshot": "default",
+  "conf_params": "",
+  "used_toolchain": false,
+  "debug": false,
+  "exit_code": 0,
+  "result": "passed"
+}
