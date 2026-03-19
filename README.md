@@ -59,6 +59,49 @@ Run the full verification suite:
 |-------|----------------|
 | [`implement`](.cursor/skills/implement/SKILL.md) | Fetch an item from the Notion **RTL** database and implement it in the VeeR EH1 tree. |
 
+## Automations
+
+The `automations/` directory contains markdown files that define cloud-agent automation workflows wired into **Notion**. These automations orchestrate parallel investigator workers that each target a specific IP block to determine whether it is the source of a verification failure.
+
+### How it works
+
+1. **`rtl_verification_failure.md`** — Parent orchestrator. When a verification failure is detected, it spawns one child task per investigator prompt in `bin/investigator-prompts/`, tracking them all through the Notion RTL database.
+2. **`rtl_verification_failure_investigator.md`** — Child investigator. Each worker picks up its scoped prompt, inspects the failure artifacts, and posts findings back as comments on the parent Notion task. When all investigators finish, the parent task advances to "Attempting Fix".
+3. **`rtll_verification_fix.md`** — Fix agent. Reads the parent task intent and the aggregated investigator comments, attempts a fix, opens a PR, and updates the Notion task to "Fix Review".
+
+Investigator prompts live in `bin/investigator-prompts/` and cover every major IP block:
+
+| Prompt | IP Block |
+|--------|----------|
+| `decode-investigator.md` | Decode and hazards |
+| `ifu-investigator.md` | Instruction fetch unit |
+| `lsu-investigator.md` | Load-store unit |
+| `exu-investigator.md` | Execute (ALU/MUL/DIV) |
+| `pipeline-investigator.md` | Cross-pipeline interactions |
+| `trigger-investigator.md` | Trigger module |
+| `dma-investigator.md` | DMA |
+| `ecc-investigator.md` | ECC |
+| `compress-investigator.md` | Compressed instruction handling |
+| `dbg-investigator.md` | Debug |
+| `dmi-investigator.md` | DMI |
+| `tlu-investigator.md` | Trap / TLU |
+
+### Notion Database Setup
+
+The automations rely on an **RTL** database in Notion with the following columns and options.
+
+**Database list view** — columns: `ID`, `Intent`, `Status`, `Agent State`, `Parent ID`.
+
+![RTL database list view](docs/notion-rtl-database.png)
+
+**Status options** — To-do: `Todo`; In progress: `In Progress`, `Failed`, `Passed`, `Attempting Fix`, `Failed Investigator`; Complete: `Fix Review`, `Failed Verification Swarm`, `Done`.
+
+![Status property options](docs/notion-status-options.png)
+
+**Agent State options** — `Swarm`, `Idle`, `Active`.
+
+![Agent State property options](docs/notion-agent-state-options.png)
+
 ## Verification Scripts
 
 | Script | Purpose |
@@ -98,11 +141,13 @@ Run the full verification suite:
 │   ├── configs/             # veer.config, snapshots
 │   ├── testbench/           # Tests (asm, hex)
 │   └── tools/               # Makefile, build scripts
+├── automations/             # Notion cloud-agent automation workflows
 ├── bin/                     # Verification and demo scripts
 │   ├── run_verification.sh   # Single-test runner
 │   ├── run_all_verification.sh
 │   ├── lib.sh               # Shared helpers (ensure_container, compose_exec, etc.)
-│   └── investigator-prompts/ # Scoped prompts for decode, LSU, IFU, pipeline
+│   └── investigator-prompts/ # Scoped prompts for decode, LSU, IFU, pipeline, etc.
+├── docs/                    # Documentation assets (Notion setup screenshots)
 ├── .cursor/skills/          # Cursor Agent Skills (verification, triage, RTL, demo)
 ├── artifacts/               # Run outputs (runs/, batches/)
 ├── docker-compose.yml       # veer-dev service
