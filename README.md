@@ -1,8 +1,10 @@
 # VeeR EH1 Verification Demo
 
-AMD VeeR EH1 RISC-V core verification environment with Docker-based builds and a automated investigation orchestration using a Notion database as the manager.
+AMD VeeR EH1 RISC-V core verification environment with Docker-based builds and a automated investigation orchestration using a Notion database as the manager
+
 
 <img width="3666" height="1768" alt="image" src="https://github.com/user-attachments/assets/eaae109d-1c18-4799-ab5c-797ac53247e2" />
+
 
 ## Prerequisites
 
