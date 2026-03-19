@@ -1,6 +1,6 @@
 # VeeR EH1 Verification Demo
 
-AMD VeeR EH1 RISC-V core verification environment with Docker-based builds and Jira-oriented failure triage.
+AMD VeeR EH1 RISC-V core verification environment with Docker-based builds and Notion failure triage.
 
 <img width="3666" height="1768" alt="image" src="https://github.com/user-attachments/assets/eaae109d-1c18-4799-ab5c-797ac53247e2" />
 
@@ -23,9 +23,7 @@ Run the full verification suite:
 ./bin/run_all_verification.sh
 ```
 
-## Cursor agent skills
-
-Agent workflows for this repo live under [`.cursor/skills/`](.cursor/skills/). In Cursor, describe what you want in natural language (for example, “run `cmark_dccm`”, “triage the latest failing run”, “find the first bad retire in exec.log”); matching skills are selected from their front-matter descriptions. You can also open a skill’s `SKILL.md` for commands, file paths, and guardrails.
+## Cursor Skills
 
 ### Running verification
 
