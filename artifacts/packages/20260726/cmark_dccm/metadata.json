@@ -4,7 +4,7 @@
   "snapshot": "default",
   "conf_params": "",
   "used_toolchain": false,
-  "debug": false,
-  "exit_code": 0,
+  "debug": true,
+  "exit_code": 2,
   "result": "failed"
 }

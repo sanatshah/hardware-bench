@@ -5,6 +5,6 @@
   "conf_params": "",
   "used_toolchain": false,
   "debug": true,
-  "exit_code": 0,
-  "result": "passed"
+  "exit_code": 2,
+  "result": "failed"
 }

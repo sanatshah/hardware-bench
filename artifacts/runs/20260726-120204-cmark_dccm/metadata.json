@@ -1,10 +1,10 @@
 {
-  "test": "hello_world",
+  "test": "cmark_dccm",
   "target": "default",
   "snapshot": "default",
   "conf_params": "",
   "used_toolchain": false,
   "debug": true,
-  "exit_code": 0,
-  "result": "passed"
+  "exit_code": 2,
+  "result": "failed"
 }
