@@ -1,9 +1,9 @@
 {
-  "test": "hello_world",
+  "test": "branch_stress",
   "target": "default",
   "snapshot": "default",
   "conf_params": "",
-  "used_toolchain": false,
+  "used_toolchain": true,
   "debug": false,
   "exit_code": 2,
   "result": "failed"
