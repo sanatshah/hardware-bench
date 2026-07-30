@@ -1,0 +1,10 @@
+{
+  "test": "hello_world_iccm",
+  "target": "default",
+  "snapshot": "default",
+  "conf_params": "-set=iccm_enable",
+  "used_toolchain": false,
+  "debug": false,
+  "exit_code": 0,
+  "result": "failed"
+}

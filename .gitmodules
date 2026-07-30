@@ -1,0 +1,3 @@
+[submodule "Cores-VeeR-EH1"]
+	path = Cores-VeeR-EH1
+	url = https://github.com/chipsalliance/Cores-VeeR-EH1.git

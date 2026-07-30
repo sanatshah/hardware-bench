@@ -1,0 +1,15 @@
+{
+  "id": "lsu-lsc-end-addr-rs1",
+  "block": "lsu",
+  "file": "design/lsu/lsu_lsc_ctl.sv",
+  "original": "   assign end_addr_dc1[31:0]        = full_end_addr_dc1[31:0];",
+  "mutated": "   assign end_addr_dc1[31:0]        = rs1_dc1[31:0];",
+  "workload": "byte_lane_walk",
+  "conf_params": "",
+  "toolchain": true,
+  "difficulty": "medium",
+  "gold": {
+    "signals": ["end_addr_dc1", "full_end_addr_dc1", "rs1_dc1"],
+    "note": "End address for wide load/store uses RS1 base instead of computed end"
+  }
+}

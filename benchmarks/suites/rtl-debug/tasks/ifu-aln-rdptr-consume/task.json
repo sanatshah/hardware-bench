@@ -1,0 +1,26 @@
+{
+  "id": "ifu-aln-rdptr-consume",
+  "workload": "branch_stress",
+  "conf_params": "",
+  "toolchain": true,
+  "difficulty": "hard",
+  "block": "ifu",
+  "generator_version": "2.0.0",
+  "artifact_files": [
+    "console.log",
+    "exec.log.gz",
+    "metadata.json",
+    "run.log",
+    "summary.md"
+  ],
+  "artifact_checksums": {
+    "console.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "exec.log.gz": "ef5b0d74b16409b56485209819f9c508e2bdab64c0571256a6e6a26d8d7e2e4d",
+    "metadata.json": "7bb2a4ded8762b769b169ff3739a6f81a4a7d61cff77382f9da5afea8ee3eb41",
+    "run.log": "2eebb5c0759c42831541ffefe4947efe0f1c5a104766aa53a1dc91d8358d8be3",
+    "summary.md": "b1c70d77dcd099ff91b6a779b3d144110f4cd4ab5e88da2fb632b658966c7668"
+  },
+  "core_repo": "https://github.com/chipsalliance/Cores-VeeR-EH1.git",
+  "core_ref": "d04b1c7ae675a63dc4307cacfd10547ec937b928",
+  "core_path": "Cores-VeeR-EH1"
+}

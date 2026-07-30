@@ -1,0 +1,26 @@
+{
+  "id": "lsu-stbuf-region-and",
+  "workload": "cmark_dccm",
+  "conf_params": "",
+  "toolchain": false,
+  "difficulty": "medium",
+  "block": "lsu",
+  "generator_version": "2.0.0",
+  "artifact_files": [
+    "console.log",
+    "exec.log.gz",
+    "metadata.json",
+    "run.log",
+    "summary.md"
+  ],
+  "artifact_checksums": {
+    "console.log": "6b519d3eab99fc6513c505a653cd069c1c487b6d52bb8c309934aec8ce895638",
+    "exec.log.gz": "acc173d39552bbc2ef957cf020561c6248ca2b2d0e3e0d419cda56e519233a36",
+    "metadata.json": "73bd154d12491551ec3a20e079caecb19f7509fb98549627ebb6785b9f755607",
+    "run.log": "1721af5aa9eefc46e2dc9b3b8ad8d30232d3bb3e1512a3c8ff2a63837ea847a6",
+    "summary.md": "3df8f8d4a74cfbb2cd58afcb789f87fadb8c0df467832d3f9c0efb03b6098f9d"
+  },
+  "core_repo": "https://github.com/chipsalliance/Cores-VeeR-EH1.git",
+  "core_ref": "d04b1c7ae675a63dc4307cacfd10547ec937b928",
+  "core_path": "Cores-VeeR-EH1"
+}

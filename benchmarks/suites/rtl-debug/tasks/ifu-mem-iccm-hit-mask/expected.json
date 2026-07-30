@@ -1,0 +1,14 @@
+{
+  "id": "ifu-mem-iccm-hit-mask",
+  "block": "ifu",
+  "file": "design/ifu/ifu_mem_ctl.sv",
+  "line": 477,
+  "signals": [
+    "ic_iccm_hit_f2",
+    "fetch_req_iccm_f2",
+    "miss_pending"
+  ],
+  "workload": "hello_world_iccm",
+  "difficulty": "medium",
+  "note": "ICCM hit qualification drops miss_pending inversion"
+}

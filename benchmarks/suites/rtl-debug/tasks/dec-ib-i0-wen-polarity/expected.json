@@ -1,0 +1,14 @@
+{
+  "id": "dec-ib-i0-wen-polarity",
+  "block": "dec",
+  "file": "design/dec/dec_ib_ctl.sv",
+  "line": 181,
+  "signals": [
+    "i0_wen",
+    "ibval",
+    "ifu_i0_val"
+  ],
+  "workload": "basic_smoke",
+  "difficulty": "easy",
+  "note": "Instruction buffer slot-0 write enable polarity inverted"
+}

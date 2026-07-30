@@ -1,0 +1,15 @@
+{
+  "id": "ifu-aln-rdptr-consume",
+  "block": "ifu",
+  "file": "design/ifu/ifu_aln_ctl.sv",
+  "original": "   assign rdptr_in[1:0] =  (({2{rdptr[1:0]==2'b00 & ifu_fb_consume1}} & 2'b01) |",
+  "mutated": "   assign rdptr_in[1:0] =  (({2{rdptr[1:0]==2'b00 & ifu_fb_consume2}} & 2'b01) |",
+  "workload": "branch_stress",
+  "conf_params": "",
+  "toolchain": true,
+  "difficulty": "hard",
+  "gold": {
+    "signals": ["rdptr_in", "ifu_fb_consume1", "rdptr"],
+    "note": "Fetch buffer read pointer advance tied to wrong consume signal"
+  }
+}

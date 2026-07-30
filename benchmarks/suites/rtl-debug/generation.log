@@ -1,0 +1,43 @@
+[baseline] dec-ib-i0-wen-polarity running basic_smoke
+[inject] dec-ib-i0-wen-polarity applied at line 181
+[freeze] dec-ib-i0-wen-polarity fixture written to /Users/sunny/Projects/amd/benchmarks/suites/rtl-debug/tasks/dec-ib-i0-wen-polarity
+[baseline] dec-secondary-alu-gate running pipeline_hazard
+[inject] dec-secondary-alu-gate applied at line 1928
+[masked] dec-secondary-alu-gate: mutation did not fail verification
+[baseline] dec-tlu-e4-valid-and running counter_smoke
+[inject] dec-tlu-e4-valid-and applied at line 422
+[masked] dec-tlu-e4-valid-and: mutation did not fail verification
+[baseline] exu-alu-blt-lt-invert running basic_smoke
+[inject] exu-alu-blt-lt-invert applied at line 177
+[masked] exu-alu-blt-lt-invert: mutation did not fail verification
+[baseline] exu-div-finish-count running mul_div_stress
+[inject] exu-div-finish-count applied at line 265
+[masked] exu-div-finish-count: mutation did not fail verification
+[baseline] ifu-aln-rdptr-consume running branch_stress
+[inject] ifu-aln-rdptr-consume applied at line 276
+[freeze] ifu-aln-rdptr-consume fixture written to /Users/sunny/Projects/amd/benchmarks/suites/rtl-debug/tasks/ifu-aln-rdptr-consume
+[baseline] ifu-bp-toffset-boffset running branch_stress
+[inject] ifu-bp-toffset-boffset applied at line 264
+[freeze] ifu-bp-toffset-boffset fixture written to /Users/sunny/Projects/amd/benchmarks/suites/rtl-debug/tasks/ifu-bp-toffset-boffset
+[baseline] ifu-mem-iccm-hit-mask running hello_world_iccm
+[inject] ifu-mem-iccm-hit-mask applied at line 477
+[freeze] ifu-mem-iccm-hit-mask fixture written to /Users/sunny/Projects/amd/benchmarks/suites/rtl-debug/tasks/ifu-mem-iccm-hit-mask
+[baseline] lsu-busbuf-age-invert running load_store_alias
+[inject] lsu-busbuf-age-invert applied at line 391
+[masked] lsu-busbuf-age-invert: mutation did not fail verification
+[baseline] lsu-dccm-rden-or running memcpy_dccm
+[inject] lsu-dccm-rden-or applied at line 157
+[masked] lsu-dccm-rden-or: mutation did not fail verification
+[baseline] lsu-lsc-end-addr-rs1 running byte_lane_walk
+[inject] lsu-lsc-end-addr-rs1 applied at line 203
+[masked] lsu-lsc-end-addr-rs1: mutation did not fail verification
+[baseline] lsu-stbuf-region-and running cmark_dccm
+[inject] lsu-stbuf-region-and applied at line 295
+[freeze] lsu-stbuf-region-and fixture written to /Users/sunny/Projects/amd/benchmarks/suites/rtl-debug/tasks/lsu-stbuf-region-and
+
+Generation summary:
+  validated: 5
+  masked:    7
+  skipped:   0
+  failed:    0
+  tasks:     12

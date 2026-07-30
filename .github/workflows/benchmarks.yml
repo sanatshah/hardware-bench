@@ -1,0 +1,30 @@
+name: Benchmarks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Verify core pin
+        run: python3 -c "from pathlib import Path; import sys; sys.path.insert(0,'benchmarks'); from framework.core_paths import verify_core_pin; verify_core_pin(Path('.'))"
+
+      - name: List suites
+        run: python3 benchmarks/bench.py list
+
+      - name: Unit tests
+        run: python3 -m unittest discover -s benchmarks/tests -v
+
+      - name: Grader smoke
+        run: python3 benchmarks/bench.py smoke --suite rtl-debug

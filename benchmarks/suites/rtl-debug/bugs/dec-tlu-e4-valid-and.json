@@ -1,0 +1,15 @@
+{
+  "id": "dec-tlu-e4-valid-and",
+  "block": "dec",
+  "file": "design/dec/dec_tlu_ctl.sv",
+  "original": "   assign e4_valid = dec_tlu_i0_valid_e4 | dec_tlu_i1_valid_e4;",
+  "mutated": "   assign e4_valid = dec_tlu_i0_valid_e4 & dec_tlu_i1_valid_e4;",
+  "workload": "counter_smoke",
+  "conf_params": "",
+  "toolchain": true,
+  "difficulty": "hard",
+  "gold": {
+    "signals": ["e4_valid", "dec_tlu_i0_valid_e4", "dec_tlu_i1_valid_e4"],
+    "note": "E4 valid uses AND instead of OR; dual-issue retire gating broken"
+  }
+}

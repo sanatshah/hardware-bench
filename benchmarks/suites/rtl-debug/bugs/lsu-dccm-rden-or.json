@@ -1,0 +1,15 @@
+{
+  "id": "lsu-dccm-rden-or",
+  "block": "lsu",
+  "file": "design/lsu/lsu_dccm_ctl.sv",
+  "original": "   assign dccm_rden = lsu_dccm_rden_dc1 & addr_in_dccm_dc1;",
+  "mutated": "   assign dccm_rden = lsu_dccm_rden_dc1 | addr_in_dccm_dc1;",
+  "workload": "memcpy_dccm",
+  "conf_params": "",
+  "toolchain": true,
+  "difficulty": "easy",
+  "gold": {
+    "signals": ["dccm_rden", "lsu_dccm_rden_dc1", "addr_in_dccm_dc1"],
+    "note": "DCCM read enable uses OR instead of AND with address-in-DCCM qualifier"
+  }
+}

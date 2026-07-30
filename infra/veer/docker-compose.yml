@@ -1,0 +1,13 @@
+services:
+  veer-bench:
+    build:
+      context: ../..
+      dockerfile: infra/veer/Dockerfile
+    container_name: veer-bench-dev
+    working_dir: /workspace
+    environment:
+      RV_ROOT: ${VEER_CORE_ROOT:-/workspace/Cores-VeeR-EH1}
+    volumes:
+      - ../..:/workspace
+    entrypoint: []
+    command: ["bash", "-lc", "sleep infinity"]

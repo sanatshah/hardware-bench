@@ -1,0 +1,10 @@
+VeeR EH1 Benchmark Repository
+
+This repository includes benchmark evaluation tasks and tooling. The upstream
+VeeR EH1 RTL is provided as a git submodule under Cores-VeeR-EH1/ and is
+licensed under the Apache License 2.0.
+
+See Cores-VeeR-EH1/LICENSE for the upstream license text.
+
+Some benchmark tasks include mutated RTL overlays derived from the upstream
+sources for evaluation purposes.

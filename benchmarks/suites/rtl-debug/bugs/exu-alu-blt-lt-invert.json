@@ -1,0 +1,15 @@
+{
+  "id": "exu-alu-blt-lt-invert",
+  "block": "exu",
+  "file": "design/exu/exu_alu_ctl.sv",
+  "original": "   assign lt = (~ap.unsign & (neg ^ ov)) |",
+  "mutated": "   assign lt = (~ap.unsign & (neg & ov)) |",
+  "workload": "basic_smoke",
+  "conf_params": "",
+  "toolchain": true,
+  "difficulty": "medium",
+  "gold": {
+    "signals": ["lt", "neg", "ov"],
+    "note": "Signed less-than uses AND instead of XOR on neg/ov overflow terms"
+  }
+}

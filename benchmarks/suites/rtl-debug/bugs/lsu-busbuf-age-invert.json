@@ -1,0 +1,15 @@
+{
+  "id": "lsu-busbuf-age-invert",
+  "block": "lsu",
+  "file": "design/lsu/lsu_bus_buffer.sv",
+  "original": "         assign ld_byte_hitvecfn_lo[j][i] = ld_byte_hitvec_lo[j][i] & ~(|(ld_byte_hitvec_lo[j] & buf_age_younger[i])) & ~ld_byte_ibuf_hit_lo[j];  // Kill the byte enable if younger entry exists or byte exists in ibuf",
+  "mutated": "         assign ld_byte_hitvecfn_lo[j][i] = ld_byte_hitvec_lo[j][i] &  (|(ld_byte_hitvec_lo[j] & buf_age_younger[i])) & ~ld_byte_ibuf_hit_lo[j];  // Kill the byte enable if younger entry exists or byte exists in ibuf",
+  "workload": "load_store_alias",
+  "conf_params": "",
+  "toolchain": true,
+  "difficulty": "hard",
+  "gold": {
+    "signals": ["ld_byte_hitvecfn_lo", "buf_age_younger", "ld_byte_hitvec_lo"],
+    "note": "Store buffer age priority mask inverted for load byte forwarding"
+  }
+}

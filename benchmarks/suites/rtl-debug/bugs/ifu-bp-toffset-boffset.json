@@ -1,0 +1,15 @@
+{
+  "id": "ifu-bp-toffset-boffset",
+  "block": "ifu",
+  "file": "design/ifu/ifu_bp_ctl.sv",
+  "original": "   assign exu_mp_tgt[11:0]  = exu_mp_pkt.toffset[11:0] ;  // target offset",
+  "mutated": "   assign exu_mp_tgt[11:0]  = exu_mp_pkt.boffset[11:0] ;  // target offset",
+  "workload": "branch_stress",
+  "conf_params": "",
+  "toolchain": true,
+  "difficulty": "medium",
+  "gold": {
+    "signals": ["exu_mp_tgt", "exu_mp_pkt"],
+    "note": "BTB target offset uses branch offset instead of target offset"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "ifu-aln-rdptr-consume",
+  "block": "ifu",
+  "file": "design/ifu/ifu_aln_ctl.sv",
+  "line": 276,
+  "signals": [
+    "rdptr_in",
+    "ifu_fb_consume1",
+    "rdptr"
+  ],
+  "workload": "branch_stress",
+  "difficulty": "hard",
+  "note": "Fetch buffer read pointer advance tied to wrong consume signal"
+}

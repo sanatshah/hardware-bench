@@ -1,0 +1,15 @@
+{
+  "id": "ifu-mem-iccm-hit-mask",
+  "block": "ifu",
+  "file": "design/ifu/ifu_mem_ctl.sv",
+  "original": "   assign ic_iccm_hit_f2        = fetch_req_iccm_f2  &  (~miss_pending | (miss_state==HIT_U_MISS));",
+  "mutated": "   assign ic_iccm_hit_f2        = fetch_req_iccm_f2  &  ( miss_pending | (miss_state==HIT_U_MISS));",
+  "workload": "hello_world_iccm",
+  "conf_params": "-set=iccm_enable",
+  "toolchain": false,
+  "difficulty": "medium",
+  "gold": {
+    "signals": ["ic_iccm_hit_f2", "fetch_req_iccm_f2", "miss_pending"],
+    "note": "ICCM hit qualification drops miss_pending inversion"
+  }
+}

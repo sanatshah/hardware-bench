@@ -1,0 +1,13 @@
+---
+description: Benchmark evaluation repository layout and upstream core pin
+alwaysApply: true
+---
+
+# Benchmark Repository
+
+- This repository is a **pure benchmark repo** for VeeR EH1 agent evaluation.
+- Upstream RTL lives in the pinned submodule `Cores-VeeR-EH1/`; see `veer-core.pin.json`.
+- Benchmark tasks, grading, and fixture generation live under `benchmarks/`.
+- Do not modify the submodule during eval; sandboxes are isolated under `benchmarks/.work/` or `$TMPDIR/veer-bench/`.
+- Fixture regeneration uses Docker via `infra/veer/docker-compose.yml`.
+- Use the `run-benchmark-eval` skill for running and grading benchmarks.

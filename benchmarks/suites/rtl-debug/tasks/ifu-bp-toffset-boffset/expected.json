@@ -1,0 +1,13 @@
+{
+  "id": "ifu-bp-toffset-boffset",
+  "block": "ifu",
+  "file": "design/ifu/ifu_bp_ctl.sv",
+  "line": 264,
+  "signals": [
+    "exu_mp_tgt",
+    "exu_mp_pkt"
+  ],
+  "workload": "branch_stress",
+  "difficulty": "medium",
+  "note": "BTB target offset uses branch offset instead of target offset"
+}

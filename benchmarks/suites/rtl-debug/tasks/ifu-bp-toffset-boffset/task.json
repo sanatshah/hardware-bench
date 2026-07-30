@@ -1,0 +1,22 @@
+{
+  "id": "ifu-bp-toffset-boffset",
+  "workload": "branch_stress",
+  "conf_params": "",
+  "toolchain": true,
+  "difficulty": "medium",
+  "block": "ifu",
+  "generator_version": "2.0.0",
+  "artifact_files": [
+    "metadata.json",
+    "run.log",
+    "summary.md"
+  ],
+  "artifact_checksums": {
+    "metadata.json": "0b771540d4cfc623273f3969a64a75543fe2581d03a67eb43788edb5ac29d368",
+    "run.log": "f20055327a16e35b5d8386b2d3d1ee40c05a99b8664c35f426e05be1f008885c",
+    "summary.md": "6fee3cd0de834938bb67abac78d22beb7f70eb20331be434ab0c593807daa92b"
+  },
+  "core_repo": "https://github.com/chipsalliance/Cores-VeeR-EH1.git",
+  "core_ref": "d04b1c7ae675a63dc4307cacfd10547ec937b928",
+  "core_path": "Cores-VeeR-EH1"
+}

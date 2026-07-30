@@ -1,0 +1,26 @@
+{
+  "validated": [
+    "dec-ib-i0-wen-polarity",
+    "ifu-aln-rdptr-consume",
+    "ifu-bp-toffset-boffset",
+    "ifu-mem-iccm-hit-mask",
+    "lsu-stbuf-region-and"
+  ],
+  "masked": [
+    "dec-secondary-alu-gate",
+    "dec-tlu-e4-valid-and",
+    "exu-alu-blt-lt-invert",
+    "exu-div-finish-count",
+    "lsu-busbuf-age-invert",
+    "lsu-dccm-rden-or",
+    "lsu-lsc-end-addr-rs1"
+  ],
+  "skipped": [],
+  "failed": [],
+  "task_count": 5,
+  "masked_note": "Seven bug specs are masked on the pinned upstream commit with current workloads; their stale fixtures were removed. See bugs/ and generation.log for details.",
+  "core_repo": "https://github.com/chipsalliance/Cores-VeeR-EH1.git",
+  "core_ref": "d04b1c7ae675a63dc4307cacfd10547ec937b928",
+  "core_path": "Cores-VeeR-EH1",
+  "generator_version": "2.0.0"
+}

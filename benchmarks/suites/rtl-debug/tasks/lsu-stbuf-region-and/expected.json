@@ -1,0 +1,14 @@
+{
+  "id": "lsu-stbuf-region-and",
+  "block": "lsu",
+  "file": "design/lsu/lsu_stbuf.sv",
+  "line": 295,
+  "signals": [
+    "jit_in_same_region",
+    "addr_in_dccm_dc2",
+    "addr_in_dccm_dc3"
+  ],
+  "workload": "cmark_dccm",
+  "difficulty": "medium",
+  "note": "OR replaced by AND in same-region check; store-to-load forwarding fails"
+}

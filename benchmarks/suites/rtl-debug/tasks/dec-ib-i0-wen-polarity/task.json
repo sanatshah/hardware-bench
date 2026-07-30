@@ -1,0 +1,26 @@
+{
+  "id": "dec-ib-i0-wen-polarity",
+  "workload": "basic_smoke",
+  "conf_params": "",
+  "toolchain": true,
+  "difficulty": "easy",
+  "block": "dec",
+  "generator_version": "2.0.0",
+  "artifact_files": [
+    "console.log",
+    "exec.log.gz",
+    "metadata.json",
+    "run.log",
+    "summary.md"
+  ],
+  "artifact_checksums": {
+    "console.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "exec.log.gz": "89fc0e1445a5ce50404c1549bd75fd2dcacc55cbb74fb455e5cefc241bf17c65",
+    "metadata.json": "6ea98cead6e25207737b391d69754c6fc973cac8b0c9a18bf3f5fcd5f6042e92",
+    "run.log": "45a6d6baa4ef719fa48b4b2c771be2e63a79f708fd9d8bc9cb6cd51c11d01cf7",
+    "summary.md": "54061b9436cd560d9cf1adbf11510a837c639cee2df4e7ee2fde7e4298725236"
+  },
+  "core_repo": "https://github.com/chipsalliance/Cores-VeeR-EH1.git",
+  "core_ref": "d04b1c7ae675a63dc4307cacfd10547ec937b928",
+  "core_path": "Cores-VeeR-EH1"
+}

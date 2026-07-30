@@ -1,0 +1,26 @@
+{
+  "id": "ifu-mem-iccm-hit-mask",
+  "workload": "hello_world_iccm",
+  "conf_params": "-set=iccm_enable",
+  "toolchain": false,
+  "difficulty": "medium",
+  "block": "ifu",
+  "generator_version": "2.0.0",
+  "artifact_files": [
+    "console.log",
+    "exec.log.gz",
+    "metadata.json",
+    "run.log",
+    "summary.md"
+  ],
+  "artifact_checksums": {
+    "console.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "exec.log.gz": "bde4aa3d7ecfedae38995aab7ea6ba60bfadc41b13ad945f7a9cfef4d217d90f",
+    "metadata.json": "69c62b69470e5a2b6ce346097ed99297e8dd5f10b99d20329b90ec92549ae6ac",
+    "run.log": "3f500f6b49a6f17fd7089cb22212606447d30392fd36464b343ce433a7d57ab6",
+    "summary.md": "2d5c9717863495bf67a6cbef157ff1575c9ef71dddfc73c519370894accaacc5"
+  },
+  "core_repo": "https://github.com/chipsalliance/Cores-VeeR-EH1.git",
+  "core_ref": "d04b1c7ae675a63dc4307cacfd10547ec937b928",
+  "core_path": "Cores-VeeR-EH1"
+}

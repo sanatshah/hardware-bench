@@ -1,0 +1,15 @@
+{
+  "id": "exu-div-finish-count",
+  "block": "exu",
+  "file": "design/exu/exu_div_ctl.sv",
+  "original": "   assign finish                  = (smallnum_case | ((~rem_ff) ? (count[5:0] == 6'd32) : (count[5:0] == 6'd33))) & ~flush_lower & ~flush_lower_ff;",
+  "mutated": "   assign finish                  = (smallnum_case | ((~rem_ff) ? (count[5:0] == 6'd31) : (count[5:0] == 6'd32))) & ~flush_lower & ~flush_lower_ff;",
+  "workload": "mul_div_stress",
+  "conf_params": "",
+  "toolchain": true,
+  "difficulty": "easy",
+  "gold": {
+    "signals": ["finish", "count", "rem_ff"],
+    "note": "Divider finish count threshold off by one cycle"
+  }
+}

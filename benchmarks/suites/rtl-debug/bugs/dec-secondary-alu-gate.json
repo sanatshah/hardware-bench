@@ -1,0 +1,15 @@
+{
+  "id": "dec-secondary-alu-gate",
+  "block": "dec",
+  "file": "design/dec/dec_decode_ctl.sv",
+  "original": "                                  (~i1_dp.alu & i1_rs2_class_d.sec & i1_rs2_match_e1_e3 & ~i1_dp.store) & ~disable_secondary);",
+  "mutated": "                                  (~i1_dp.alu & i1_rs2_class_d.sec & i1_rs2_match_e1_e3 & ~i1_dp.store & ~disable_secondary));",
+  "workload": "pipeline_hazard",
+  "conf_params": "",
+  "toolchain": true,
+  "difficulty": "medium",
+  "gold": {
+    "signals": ["i1_secondary_block_d", "disable_secondary", "i1_rs2_class_d"],
+    "note": "Dropped outer disable_secondary qualifier on i1 secondary ALU path"
+  }
+}
